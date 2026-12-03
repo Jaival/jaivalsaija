@@ -8,9 +8,10 @@ import {
 } from '@/components/pipeline';
 import userData, { type Project } from '@/utils/data';
 
-// /projects: the hand-picked projects as rows on the accent timeline. Each row
-// has the stack and dates on the title line, the repo link, what it does and
-// how it ships; a project with an image gets a small thumbnail at the right.
+// /projects: the hand-picked projects as ruled rows. Each row has the stack
+// and dates on the title line, the repo link, what it does and, in a second
+// muted paragraph, how it ships; a project with an image gets a small
+// thumbnail at the right.
 
 const linkStyle =
   'font-mono text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary';
@@ -71,9 +72,6 @@ function ProjectRow({ project }: { project: Project }) {
           <p className='text-foreground leading-relaxed'>{description}</p>
           {ships && (
             <p className='mt-2 leading-relaxed text-muted-foreground'>
-              <span className='mr-2 font-mono text-sm font-medium text-primary'>
-                ships:
-              </span>
               {ships}
             </p>
           )}

@@ -48,8 +48,6 @@ export interface About {
 export interface Availability {
   /** Short label/value pairs. Plain text, so ATS and screen readers get it. */
   facts: { label: string; value: string }[];
-  /** The one-line pill above the home headline. */
-  summary: string;
 }
 
 export interface SocialLinks {
@@ -185,9 +183,8 @@ const userData: UserData = {
     ],
   },
   availability: {
-    // Worded like the CV (utils/cv.ts). /aboutme shows these as status rows;
-    // home shows all but Start, which the summary pill already says.
-    summary: 'Available now · working student or junior role',
+    // Worded like the CV (utils/cv.ts). Home and /aboutme show these as
+    // status rows.
     facts: [
       {
         label: 'Looking for',

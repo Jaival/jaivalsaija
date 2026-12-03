@@ -13,11 +13,12 @@ are in git history at `80a1e8f`. Paths below that point there are historical.
 - Headline entrance: **one subtle fade** (400 ms, 6 px; none under reduced motion).
 - Screenshots are committed for the review; deleted with the lab before merge.
 - `v4` branch cut at `b08c0af` (the production commit) and pushed.
-- Fonts: **Atkinson Hyperlegible Next + Obel Mono** (site, OG images, CV PDF). Obel Mono (OFL 1.1,
+- Fonts: **Atkinson Hyperlegible Next + Obel Mono** (site, OG images). The CV PDF keeps Google
+  Sans + JetBrains Mono (user, 2026-12-03: different fonts are fine there). Obel Mono (OFL 1.1,
   typographic.systems) replaced Atkinson Hyperlegible Mono on 2026-12-03, after the side-by-side in
   `plans/v5-shots/fonts/compare-mono-*.png`. Self-hosted Latin subset, weights 400–700, 22 KB
   (`scripts/subset-obel-mono.py`). The subset has no arrows (Obel draws them small); they come from
-  the fallback font, as on v4. OG images / CV PDF use the static TTFs.
+  the fallback font, as on v4. OG images use the static TTFs.
 - Photo: keep the current headshot uncropped ("left one"), at 60px, no shadow.
 - Approved: about text with the io1 → gp2 story (no 30/20); "ships" label removed (second muted
   paragraph); CV tagline → "Junior DevOps Engineer · AWS, GitHub Actions, Docker".

@@ -8,7 +8,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { feedPath } from '@/utils/blog/paths';
 import { siteUrl } from '@/utils/site';
-import { themeColor } from '@/utils/theme';
+import { defaultFamily, familyScript, themeColor } from '@/utils/theme';
 import userData from '@/utils/data';
 import './globals.css';
 
@@ -87,11 +87,18 @@ export const metadata: Metadata = {
 };
 
 // Tints the mobile browser chrome (status bar / URL bar) to match the page.
-// The navbar keeps these in sync when the theme is toggled by hand.
+// The theme toggle and the family script keep these in step with the
+// visitor's choice (utils/theme.ts).
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: themeColor.light },
-    { media: '(prefers-color-scheme: dark)', color: themeColor.dark },
+    {
+      media: '(prefers-color-scheme: light)',
+      color: themeColor[defaultFamily].light,
+    },
+    {
+      media: '(prefers-color-scheme: dark)',
+      color: themeColor[defaultFamily].dark,
+    },
   ],
   colorScheme: 'light dark',
 };
@@ -108,6 +115,10 @@ export default function RootLayout({
       data-scroll-behavior='smooth'
       suppressHydrationWarning
     >
+      <head>
+        {/* Sets the stored colour family before first paint (utils/theme.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: familyScript }} />
+      </head>
       <body className='min-h-svh text-foreground antialiased'>
         <ThemeProvider
           attribute='class'

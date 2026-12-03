@@ -24,6 +24,11 @@ Mock-ups: `app/theme-lab/` (dev only; `?p=<palette>&f=<fonts>&focus=1&chrome=0`)
 - PR 1 note: E success darkened to `#2a7448` (4.39 → 4.95 on the code surface). Atkinson Next has no
   next/font fallback metrics (build warning); check CLS in Lighthouse. Obel Mono, a local font, gets
   them.
+- Families (step 8, 2026-12-03): keep all four: Amber (A/E, default), Green (H/L), Ice (J/J2), Rust
+  (K2/K). The `~/.theme` mono menu goes in the **footer**, as an inline row of buttons
+  (`aria-pressed`, current family in the accent), not a popup. Error and Shiki `constant` /
+  `function` colours are shared per mode across families (lowest: L destructive on surface, 5.21).
+  J2 success darkened to `#2a7448` (4.45 → 5.02 on the code surface), as E in PR 1.
 
 ## 1. Audit
 

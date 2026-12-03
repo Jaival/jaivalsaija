@@ -2,10 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ogColor } from '@/utils/og';
-import { themeColor } from '@/utils/theme';
+import { defaultFamily, families, themeColor } from '@/utils/theme';
 
 // Reads the theme tokens straight from app/globals.css, so the CSS stays the
-// one source: every text pair the site paints must clear WCAG AA (4.5:1).
+// one source: every text pair the site paints, in every family and mode, must
+// clear WCAG AA (4.5:1).
 
 const css = readFileSync(
   path.join(import.meta.dir, '../app/globals.css'),
@@ -28,6 +29,24 @@ function block(selector: string) {
 
 const light = block(':root');
 const dark = { ...light, ...block('.dark') };
+
+// The cascade on <html data-family='x' class='dark'>: :root, then .dark, then
+// the family's light block, then its dark block. Merging in that order also
+// catches a light value that the family's dark block forgets to override.
+const themes = families.flatMap(family => {
+  if (family === defaultFamily) {
+    return [
+      { family, mode: 'light', vars: light },
+      { family, mode: 'dark', vars: dark },
+    ] as const;
+  }
+  const own = block(`[data-family='${family}']`);
+  const ownDark = block(`[data-family='${family}'].dark`);
+  return [
+    { family, mode: 'light', vars: { ...light, ...own } },
+    { family, mode: 'dark', vars: { ...dark, ...own, ...ownDark } },
+  ] as const;
+});
 
 function resolve(vars: Record<string, string>, name: string): string {
   const value = vars[name];
@@ -78,21 +97,34 @@ const pairs: [string, string][] = [
   ]),
 ];
 
-describe.each([
-  ['light', light],
-  ['dark', dark],
-] as const)('%s theme', (mode, vars) => {
-  test.each(pairs)('%s on %s clears 4.5:1', (fg, bg) => {
-    const a = resolve(vars, fg);
-    const b = resolve(vars, bg);
-    expect(a).toMatch(/^#[0-9a-f]{6}$/i);
-    expect(b).toMatch(/^#[0-9a-f]{6}$/i);
-    expect(contrast(a, b)).toBeGreaterThanOrEqual(4.5);
-  });
+describe.each(themes.map(t => [`${t.family} ${t.mode}`, t] as const))(
+  '%s',
+  (_, { family, mode, vars }) => {
+    test.each(pairs)('%s on %s clears 4.5:1', (fg, bg) => {
+      const a = resolve(vars, fg);
+      const b = resolve(vars, bg);
+      expect(a).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(b).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(contrast(a, b)).toBeGreaterThanOrEqual(4.5);
+    });
 
-  test('theme-color meta equals --background', () => {
-    expect<string>(themeColor[mode]).toBe(resolve(vars, '--background'));
-  });
+    test('theme-color meta equals --background', () => {
+      expect<string>(themeColor[family][mode]).toBe(
+        resolve(vars, '--background'),
+      );
+    });
+  },
+);
+
+test('every family has a light and a dark block', () => {
+  for (const family of families.filter(f => f !== defaultFamily)) {
+    expect(
+      Object.keys(block(`[data-family='${family}']`)).length,
+    ).toBeGreaterThan(0);
+    expect(
+      Object.keys(block(`[data-family='${family}'].dark`)).length,
+    ).toBeGreaterThan(0);
+  }
 });
 
 test('Open Graph colours equal the dark theme tokens', () => {

@@ -103,7 +103,7 @@ export const palettes: Palette[] = [
     rule: '#DCE2EA',
     accent: '#1F5FB8',
     onAccent: '#FFFFFF',
-    success: '#2E7D4F',
+    success: '#2A7448',
     surface: '#EDF1F6',
   },
   {

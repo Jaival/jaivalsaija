@@ -139,6 +139,88 @@
   --shiki-token-function: #9fc3e8;
 }
 
+/* Families: a second theme axis, picked in the footer's ~/.theme row.
+   `data-family` on <html> (set before paint by the script in app/layout.tsx);
+   no attribute is Amber above. Each light block is overridden in full by its
+   .dark block, so no light value leaks into dark. Error and code-token
+   colours (constant, function) are shared per mode. utils/theme.ts repeats
+   --background; test/palette-contrast.test.ts checks every family. */
+
+/* Green: L (forest on stone) / H (acid lime) */
+[data-family='green'] {
+  --background: #efeee9;
+  --foreground: #1e211d;
+  --muted-foreground: #565a52;
+  --muted: #e6e5de;
+  --border: #dad8cf;
+  --primary: #3f6b4a;
+  --primary-foreground: #ffffff;
+  --success: #2a7448;
+  --shiki-token-comment: #5f635a;
+}
+
+[data-family='green'].dark {
+  --background: #141414;
+  --foreground: #eeeeea;
+  --muted-foreground: #b7b7b1;
+  --muted: #1c1c1c;
+  --border: #282828;
+  --primary: #c6f432;
+  --primary-foreground: #141414;
+  --success: #7fc08a;
+  --shiki-token-comment: #a2a29c;
+}
+
+/* Ice: J2 (ice blue, light) / J (ice blue) */
+[data-family='ice'] {
+  --background: #f6f8fb;
+  --foreground: #0f141a;
+  --muted-foreground: #4a5462;
+  --muted: #edf1f6;
+  --border: #dce2ea;
+  --primary: #1f5fb8;
+  --primary-foreground: #ffffff;
+  --success: #2a7448;
+  --shiki-token-comment: #566070;
+}
+
+[data-family='ice'].dark {
+  --background: #0b0d10;
+  --foreground: #e8edf3;
+  --muted-foreground: #aab3bf;
+  --muted: #13161b;
+  --border: #1e232b;
+  --primary: #7db4ff;
+  --primary-foreground: #0b0d10;
+  --success: #7fc08a;
+  --shiki-token-comment: #99a3af;
+}
+
+/* Rust: K (rust on cream) / K2 (rust at night) */
+[data-family='rust'] {
+  --background: #f4efe6;
+  --foreground: #221e1a;
+  --muted-foreground: #5a534a;
+  --muted: #f0eadf;
+  --border: #e2d9ca;
+  --primary: #b4441e;
+  --primary-foreground: #ffffff;
+  --success: #2a7448;
+  --shiki-token-comment: #625a50;
+}
+
+[data-family='rust'].dark {
+  --background: #161311;
+  --foreground: #efe8de;
+  --muted-foreground: #bcb2a5;
+  --muted: #1e1a17;
+  --border: #2c2621;
+  --primary: #e07a50;
+  --primary-foreground: #161311;
+  --success: #7fc08a;
+  --shiki-token-comment: #aba194;
+}
+
 /* Essential base styles */
 @layer base {
   * {

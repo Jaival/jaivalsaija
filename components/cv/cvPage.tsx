@@ -80,17 +80,17 @@ export default function CvPage() {
             height={144}
             sizes='144px'
             priority
-            className='size-28 md:size-36 shrink-0 rounded-xl object-cover shadow-md'
+            className='size-28 md:size-36 shrink-0 rounded-md object-cover'
           />
         </header>
 
-        <div className='mt-6 flex flex-col gap-3 sm:flex-row'>
+        <div className='mt-6 flex flex-wrap items-center gap-x-6 gap-y-3'>
           <CvDownload />
           <Link
             href='/contactme'
-            className='inline-flex items-center justify-center h-11 px-8 text-sm font-medium rounded-md border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+            className='font-mono text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary'
           >
-            Contact me
+            contact <span aria-hidden>→</span>
           </Link>
         </div>
 

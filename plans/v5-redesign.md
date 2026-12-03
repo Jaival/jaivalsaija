@@ -1,10 +1,10 @@
 # v5 redesign: remove the "AI template" look
 
-Status: **plan, waiting for approval.** No real page has changed. Branch: `redesign/v5` (from
-`origin/main`, not pushed).
+Status: **steps 1–9 built** (PRs #70–#77 plus the step 9 PR, stacked). Branch: `redesign/v5` (from
+`origin/main`).
 
-Mock-ups: `app/theme-lab/` (dev only; `?p=<palette>&f=<fonts>&focus=1&chrome=0`). Screenshots:
-`plans/v5-shots/`.
+Mock-ups were in `app/theme-lab/` and screenshots in `plans/v5-shots/`. Step 9 deleted both; they
+are in git history at `80a1e8f`. Paths below that point there are historical.
 
 ## Decisions (2026-12-02)
 
@@ -102,8 +102,8 @@ Mechanics (both steps):
 
 ## 3. Palettes and contrast
 
-All pairs pass AA (`bun app/theme-lab/contrast.ts`, 0 failing). One brief shade failed and is
-changed:
+All pairs pass AA (the lab's contrast script, 0 failing; now `test/palette-contrast.test.ts`). One
+brief shade failed and is changed:
 
 - **K Rust on cream**: success `#2E7D4F` was 4.40 on `#F4EFE6` → **`#2A7448`** (4.97). The derived
   code surface for K is `#F0EADF`, so the accent stays 4.63 on it.
@@ -206,7 +206,8 @@ Whatever wins, the OG images and the CV PDF use the same fonts, from `@fontsourc
 - Contrast: the lab script becomes `test/palette-contrast.test.ts`, reading the palettes from one TS
   source that `globals.css` mirrors (same rule as `utils/animations.ts`).
 - Screenshots: a Playwright script captures home, /projects, /experience, /blog and one post at 375
-  and 1280, light and dark, every family; compared with `plans/v5-shots/baseline/`.
+  and 1280, light and dark, every family; compared with `plans/v5-shots/baseline/` (deleted in step
+  9; restore from `80a1e8f` to compare again).
 - Keyboard pass: skip link, nav, toggle, picker menu, focus ring visible in every palette.
 - Lighthouse CI (`lighthouserc.json`) on the PR: perf ≥ 0.9, a11y ≥ 0.95. Check LCP on the headline
   after the entrance change.

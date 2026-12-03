@@ -1,22 +1,17 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
-import Reveal from '@/components/Reveal';
 import {
   BareUrl,
-  CommandLine,
+  RuledRow,
   SectionLabel,
-  Timeline,
   TitleLine,
 } from '@/components/pipeline';
 import userData, { type Project } from '@/utils/data';
 
-// /projects: the hand-picked projects as rows on the accent timeline. Each row
-// has the stack and dates on the title line, the repo link, what it does and
-// how it ships; a project with an image gets a small thumbnail at the right.
-
-/** Rows painted at load get the CSS entrance; the rest reveal on scroll. */
-const aboveFold = 2;
+// /projects: the hand-picked projects as ruled rows. Each row has the stack
+// and dates on the title line, the repo link, what it does and, in a second
+// muted paragraph, how it ships; a project with an image gets a small
+// thumbnail at the right.
 
 const linkStyle =
   'font-mono text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary';
@@ -35,7 +30,7 @@ function ProjectRow({ project }: { project: Project }) {
   } = project;
 
   return (
-    <Timeline>
+    <RuledRow>
       <TitleLine as='h2' title={title} org={stack.join(', ')} dates={dates} />
       {(githubUrl || websiteUrl) && (
         <p className='mt-1 flex flex-wrap items-baseline gap-x-2'>
@@ -77,9 +72,6 @@ function ProjectRow({ project }: { project: Project }) {
           <p className='text-foreground leading-relaxed'>{description}</p>
           {ships && (
             <p className='mt-2 leading-relaxed text-muted-foreground'>
-              <span className='mr-2 font-mono text-sm font-medium text-primary'>
-                ships:
-              </span>
               {ships}
             </p>
           )}
@@ -96,7 +88,7 @@ function ProjectRow({ project }: { project: Project }) {
           </div>
         )}
       </div>
-    </Timeline>
+    </RuledRow>
   );
 }
 
@@ -106,38 +98,21 @@ export default function Projects() {
   return (
     <section className='min-h-svh pt-10 md:pt-16 pb-20'>
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
-        <div
-          className='animate-enter'
-          style={{ '--stagger': 1 } as CSSProperties}
-        >
-          <CommandLine className='mb-1'>
-            $ ls ~/projects --sort=devops
-          </CommandLine>
+        <div>
           <SectionLabel as='h1' count={projects.length}>
-            projects
+            Projects
           </SectionLabel>
         </div>
 
         <div className='space-y-8'>
-          {projects.map((project, i) =>
-            i < aboveFold ? (
-              // Painted before hydration; a Reveal here would ship at opacity 0.
-              <div
-                key={project.title}
-                className='animate-enter'
-                style={{ '--stagger': 2 + i } as CSSProperties}
-              >
-                <ProjectRow project={project} />
-              </div>
-            ) : (
-              <Reveal key={project.title}>
-                <ProjectRow project={project} />
-              </Reveal>
-            ),
-          )}
+          {projects.map(project => (
+            <div key={project.title}>
+              <ProjectRow project={project} />
+            </div>
+          ))}
         </div>
 
-        <Reveal>
+        <div>
           <a
             href={`https://github.com/${githubUsername}`}
             target='_blank'
@@ -146,7 +121,7 @@ export default function Projects() {
           >
             more on github.com/{githubUsername} <span aria-hidden>→</span>
           </a>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

@@ -1,25 +1,18 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
-import { CommandLine, SectionLabel } from '@/components/pipeline';
+import { SectionLabel } from '@/components/pipeline';
 import MissingPath from '@/components/missingPath';
 
 export const metadata: Metadata = {
   title: 'Not found - Jaival Saija',
 };
 
-// A shell's answer to a path that isn't there: `$ cd /page`, then the error.
+// A shell's error for a path that isn't there, under the title.
 export default function NotFound() {
   return (
     <section className='min-h-[70svh] pt-10 md:pt-16 pb-20'>
-      <div
-        className='animate-enter max-w-4xl mx-auto px-4 md:px-8'
-        style={{ '--stagger': 1 } as CSSProperties}
-      >
-        <CommandLine className='mb-1'>
-          $ cd <MissingPath />
-        </CommandLine>
-        <SectionLabel as='h1'>not found</SectionLabel>
+      <div className='max-w-4xl mx-auto px-4 md:px-8'>
+        <SectionLabel as='h1'>Not found</SectionLabel>
         <p className='font-mono text-sm text-muted-foreground break-words'>
           cd: <MissingPath />: no such file or directory
         </p>

@@ -1,10 +1,13 @@
 import { ImageResponse } from 'next/og';
 import userData from '@/utils/data';
+import { ogColor, ogFonts, ogHost } from '@/utils/og';
 
 export const alt = `${userData.name} | ${userData.designation}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
+// The site's dark theme, flat: name and role in Atkinson, the host in Obel
+// Mono under a rule, the one accent on the role.
 export default async function Image() {
   const { name, designation } = userData;
 
@@ -15,41 +18,20 @@ export default async function Image() {
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#071318',
-        backgroundImage:
-          'radial-gradient(circle at 15% 20%, rgba(93,218,224,0.22), transparent 55%), radial-gradient(circle at 85% 85%, rgba(107,186,240,0.2), transparent 55%)',
-        fontFamily: 'sans-serif',
+        justifyContent: 'flex-end',
+        padding: 80,
+        backgroundColor: ogColor.background,
+        color: ogColor.foreground,
+        fontFamily: 'Atkinson',
       }}
     >
       <div
         style={{
           display: 'flex',
-          width: 96,
-          height: 96,
-          borderRadius: 24,
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: 'linear-gradient(135deg, #5ddae0, #6bbaf0)',
-          marginBottom: 40,
-          fontSize: 44,
+          fontSize: 96,
           fontWeight: 700,
-          color: '#001a22',
-        }}
-      >
-        {name
-          .split(' ')
-          .map(part => part[0])
-          .join('')}
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          fontSize: 88,
-          fontWeight: 700,
-          color: '#ecf3f4',
           letterSpacing: -2,
+          lineHeight: 1,
         }}
       >
         {name}
@@ -57,10 +39,9 @@ export default async function Image() {
       <div
         style={{
           display: 'flex',
-          marginTop: 20,
-          fontSize: 36,
-          fontWeight: 500,
-          color: '#5ddae0',
+          marginTop: 24,
+          fontSize: 40,
+          color: ogColor.primary,
         }}
       >
         {designation}
@@ -68,16 +49,17 @@ export default async function Image() {
       <div
         style={{
           display: 'flex',
-          marginTop: 48,
-          width: 160,
-          height: 6,
-          borderRadius: 999,
-          background: 'linear-gradient(90deg, #5ddae0, #6bbaf0)',
+          marginTop: 64,
+          paddingTop: 28,
+          borderTop: `2px solid ${ogColor.border}`,
+          fontFamily: 'Obel Mono',
+          fontSize: 28,
+          color: ogColor.muted,
         }}
-      />
+      >
+        {ogHost}
+      </div>
     </div>,
-    {
-      ...size,
-    },
+    { ...size, fonts: await ogFonts() },
   );
 }

@@ -4,7 +4,6 @@ import { mutedLink } from '@/components/postRows';
 import series, { type SeriesId } from '@/content/series';
 import type { Post } from '@/utils/blog';
 import { postPath, seriesPath } from '@/utils/blog/paths';
-import Reveal from './Reveal';
 
 const partLink =
   'flex flex-col gap-1 py-3 [&>span:last-child]:transition-colors [&>span:last-child]:duration-200 [&>span:last-child]:ease-out hover:[&>span:last-child]:text-primary';
@@ -24,7 +23,7 @@ export default function SeriesNav({
   const { title } = series[seriesId];
 
   return (
-    <Reveal as='section' className='mt-16'>
+    <section className='mt-16'>
       <nav aria-label={`${title} series`}>
         <SectionLabel count={parts.length} className='mb-2 lowercase'>
           {title}
@@ -69,6 +68,6 @@ export default function SeriesNav({
           <span aria-hidden>→</span>
         </Link>
       </nav>
-    </Reveal>
+    </section>
   );
 }

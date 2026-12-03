@@ -6,9 +6,8 @@
  *
  * Rules of thumb:
  * - UI feedback (hover, press, tooltip, menu) stays under 300ms.
- * - Entrances are 500ms and only run once.
- * - Above-the-fold entrances belong in CSS (`.animate-enter`), not here, so
- *   they run without JS and off the main thread.
+ * - No entrances, except one CSS fade on the home headline (`.animate-enter`).
+ *   Content is never hidden waiting for JS or scroll.
  */
 
 /** Strong ease-out. Things entering or settling in place. */
@@ -24,24 +23,13 @@ export const durations = {
   fast: 0.2,
   /** Menus, layout shifts. */
   base: 0.3,
-  /** One-off entrances. */
-  enter: 0.5,
 } as const;
-
-/** Seconds between siblings in a stagger. */
-export const stagger = 0.06;
 
 /** Default spring: critically damped, no overshoot. */
 export const spring = {
   type: 'spring',
   bounce: 0,
   duration: 0.35,
-} as const;
-
-/** Entrance recipe for scroll reveals and JS-driven entrances. */
-export const enterTransition = {
-  duration: durations.enter,
-  ease: easeOut,
 } as const;
 
 export const fastTransition = {

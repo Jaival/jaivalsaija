@@ -1,10 +1,10 @@
 # v5 redesign: remove the "AI template" look
 
-Status: **plan, waiting for approval.** No real page has changed. Branch: `redesign/v5` (from
-`origin/main`, not pushed).
+Status: **steps 1–9 built** (PRs #70–#77 plus the step 9 PR, stacked). Branch: `redesign/v5` (from
+`origin/main`).
 
-Mock-ups: `app/theme-lab/` (dev only; `?p=<palette>&f=<fonts>&focus=1&chrome=0`). Screenshots:
-`plans/v5-shots/`.
+Mock-ups were in `app/theme-lab/` and screenshots in `plans/v5-shots/`. Step 9 deleted both; they
+are in git history at `80a1e8f`. Paths below that point there are historical.
 
 ## Decisions (2026-12-02)
 
@@ -13,14 +13,23 @@ Mock-ups: `app/theme-lab/` (dev only; `?p=<palette>&f=<fonts>&focus=1&chrome=0`)
 - Headline entrance: **one subtle fade** (400 ms, 6 px; none under reduced motion).
 - Screenshots are committed for the review; deleted with the lab before merge.
 - `v4` branch cut at `b08c0af` (the production commit) and pushed.
-- Fonts: **Atkinson Hyperlegible Next + Obel Mono** (site, OG images, CV PDF). Obel Mono
-  (OFL 1.1, typographic.systems) replaced Atkinson Hyperlegible Mono on 2026-12-03, after the
-  side-by-side in `plans/v5-shots/fonts/compare-mono-*.png`. Self-hosted Latin subset, weights
-  400–700, 22 KB (`scripts/subset-obel-mono.py`). The subset has no arrows (Obel draws them
-  small); they come from the fallback font, as on v4. OG images / CV PDF use the static TTFs.
+- Fonts: **Atkinson Hyperlegible Next + Obel Mono** (site, OG images). The CV PDF keeps Google
+  Sans + JetBrains Mono (user, 2026-12-03: different fonts are fine there). Obel Mono (OFL 1.1,
+  typographic.systems) replaced Atkinson Hyperlegible Mono on 2026-12-03, after the side-by-side in
+  `plans/v5-shots/fonts/compare-mono-*.png`. Self-hosted Latin subset, weights 400–700, 22 KB
+  (`scripts/subset-obel-mono.py`). The subset has no arrows (Obel draws them small); they come from
+  the fallback font, as on v4. OG images use the static TTFs.
 - Photo: keep the current headshot uncropped ("left one"), at 60px, no shadow.
-- Approved: about text with the io1 → gp2 story (no 30/20); "ships" label removed (second muted paragraph); CV tagline → "Junior DevOps Engineer · AWS, GitHub Actions, Docker".
-- PR 1 note: E success darkened to `#2a7448` (4.39 → 4.95 on the code surface). Atkinson Next has no next/font fallback metrics (build warning); check CLS in Lighthouse. Obel Mono, a local font, gets them.
+- Approved: about text with the io1 → gp2 story (no 30/20); "ships" label removed (second muted
+  paragraph); CV tagline → "Junior DevOps Engineer · AWS, GitHub Actions, Docker".
+- PR 1 note: E success darkened to `#2a7448` (4.39 → 4.95 on the code surface). Atkinson Next has no
+  next/font fallback metrics (build warning); check CLS in Lighthouse. Obel Mono, a local font, gets
+  them.
+- Families (step 8, 2026-12-03): keep all four: Amber (A/E, default), Green (H/L), Ice (J/J2), Rust
+  (K2/K). The `~/.theme` mono menu goes in the **footer**, as an inline row of buttons
+  (`aria-pressed`, current family in the accent), not a popup. Error and Shiki `constant` /
+  `function` colours are shared per mode across families (lowest: L destructive on surface, 5.21).
+  J2 success darkened to `#2a7448` (4.45 → 5.02 on the code surface), as E in PR 1.
 
 ## 1. Audit
 
@@ -94,8 +103,8 @@ Mechanics (both steps):
 
 ## 3. Palettes and contrast
 
-All pairs pass AA (`bun app/theme-lab/contrast.ts`, 0 failing). One brief shade failed and is
-changed:
+All pairs pass AA (the lab's contrast script, 0 failing; now `test/palette-contrast.test.ts`). One
+brief shade failed and is changed:
 
 - **K Rust on cream**: success `#2E7D4F` was 4.40 on `#F4EFE6` → **`#2A7448`** (4.97). The derived
   code surface for K is `#F0EADF`, so the accent stays 4.63 on it.
@@ -198,7 +207,8 @@ Whatever wins, the OG images and the CV PDF use the same fonts, from `@fontsourc
 - Contrast: the lab script becomes `test/palette-contrast.test.ts`, reading the palettes from one TS
   source that `globals.css` mirrors (same rule as `utils/animations.ts`).
 - Screenshots: a Playwright script captures home, /projects, /experience, /blog and one post at 375
-  and 1280, light and dark, every family; compared with `plans/v5-shots/baseline/`.
+  and 1280, light and dark, every family; compared with `plans/v5-shots/baseline/` (deleted in step
+  9; restore from `80a1e8f` to compare again).
 - Keyboard pass: skip link, nav, toggle, picker menu, focus ring visible in every palette.
 - Lighthouse CI (`lighthouserc.json`) on the PR: perf ≥ 0.9, a11y ≥ 0.95. Check LCP on the headline
   after the entrance change.

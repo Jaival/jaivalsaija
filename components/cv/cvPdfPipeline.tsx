@@ -54,7 +54,8 @@ const s = StyleSheet.create({
     lineHeight: 1.1,
     color: color.ink,
   },
-  tagline: { fontSize: 10, fontWeight: 500, color: color.accent, marginTop: 2 },
+  // Plain sans, as on /cv: the role is a line of text, not a terminal label.
+  tagline: { fontSize: 11, color: color.muted, marginTop: 2 },
   contact: { color: color.muted, marginTop: 6 },
   link: { color: color.muted, textDecoration: 'none' },
   photo: {
@@ -247,7 +248,7 @@ export default function CvPdfPipeline({
         <View style={s.header}>
           <View>
             <Text style={s.name}>{cv.name}</Text>
-            <Text style={[s.mono, s.tagline]}>{cv.tagline}</Text>
+            <Text style={s.tagline}>{cv.tagline}</Text>
             <View style={s.contact}>
               <Text>
                 {cv.location} ·{' '}

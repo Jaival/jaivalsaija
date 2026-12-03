@@ -1,4 +1,4 @@
-import { Timeline, TitleLine } from '@/components/pipeline';
+import { RuledRow, TitleLine } from '@/components/pipeline';
 import type { CvEntry as Entry } from '@/utils/cv';
 
 // One job, gap or degree from utils/cv.ts, as /cv and /experience show it.
@@ -34,7 +34,7 @@ function EntryBody({ entry, as }: { entry: Entry; as: Heading }) {
 }
 
 /**
- * A job sits on the accent timeline; a gap or a degree does not. The title is
+ * Every entry sits under a thin rule. The title is
  * an h3 under a section label (/cv); /experience lists jobs straight under its
  * h1, so it passes `as='h2'`.
  */
@@ -45,13 +45,9 @@ export default function CvEntry({
   entry: Entry;
   as?: Heading;
 }) {
-  return entry.bullets.length > 0 ? (
-    <Timeline>
+  return (
+    <RuledRow>
       <EntryBody entry={entry} as={as} />
-    </Timeline>
-  ) : (
-    <article>
-      <EntryBody entry={entry} as={as} />
-    </article>
+    </RuledRow>
   );
 }

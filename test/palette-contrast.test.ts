@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { ogColor } from '@/utils/og';
 import { themeColor } from '@/utils/theme';
 
 // Reads the theme tokens straight from app/globals.css, so the CSS stays the
@@ -91,5 +92,15 @@ describe.each([
 
   test('theme-color meta equals --background', () => {
     expect<string>(themeColor[mode]).toBe(resolve(vars, '--background'));
+  });
+});
+
+test('Open Graph colours equal the dark theme tokens', () => {
+  expect<Record<string, string>>(ogColor).toEqual({
+    background: resolve(dark, '--background'),
+    foreground: resolve(dark, '--foreground'),
+    muted: resolve(dark, '--muted-foreground'),
+    border: resolve(dark, '--border'),
+    primary: resolve(dark, '--primary'),
   });
 });

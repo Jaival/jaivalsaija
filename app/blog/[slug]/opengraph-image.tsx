@@ -3,6 +3,7 @@ import series from '@/content/series';
 import userData from '@/utils/data';
 import { getBlog } from '@/utils/blog';
 import { formatPostDate, kindLabel, postKind } from '@/utils/blog/kind';
+import { ogColor, ogFonts, ogHost } from '@/utils/og';
 
 export const alt = 'Blog post by Jaival Saija';
 export const size = { width: 1200, height: 630 };
@@ -17,7 +18,7 @@ export async function generateStaticParams() {
   return posts.map(({ slug }) => ({ slug }));
 }
 
-// Same palette and gradients as app/opengraph-image.tsx, with the post title
+// Same flat theme and fonts as app/opengraph-image.tsx, with the post title
 // as the headline so a shared link says what it's about.
 export default async function Image({
   params,
@@ -37,20 +38,17 @@ export default async function Image({
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: 80,
-        backgroundColor: '#071318',
-        backgroundImage:
-          'radial-gradient(circle at 15% 20%, rgba(93,218,224,0.22), transparent 55%), radial-gradient(circle at 85% 85%, rgba(107,186,240,0.2), transparent 55%)',
-        fontFamily: 'sans-serif',
+        backgroundColor: ogColor.background,
+        color: ogColor.foreground,
+        fontFamily: 'Atkinson',
       }}
     >
       <div
         style={{
           display: 'flex',
-          alignItems: 'center',
-          gap: 16,
-          fontSize: 30,
-          fontWeight: 500,
-          color: '#5ddae0',
+          fontFamily: 'Obel Mono',
+          fontSize: 28,
+          color: ogColor.primary,
         }}
       >
         {post
@@ -63,51 +61,35 @@ export default async function Image({
           display: 'flex',
           fontSize: title.length > 60 ? 64 : 80,
           fontWeight: 700,
-          lineHeight: 1.05,
-          letterSpacing: -2,
-          color: '#ecf3f4',
+          lineHeight: 1.1,
+          letterSpacing: -1.5,
         }}
       >
         {title}
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'baseline',
+          paddingTop: 28,
+          borderTop: `2px solid ${ogColor.border}`,
+        }}
+      >
+        <div style={{ display: 'flex', fontSize: 32 }}>{userData.name}</div>
         <div
           style={{
             display: 'flex',
-            width: 64,
-            height: 64,
-            borderRadius: 16,
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'linear-gradient(135deg, #5ddae0, #6bbaf0)',
+            fontFamily: 'Obel Mono',
             fontSize: 28,
-            fontWeight: 700,
-            color: '#001a22',
+            color: ogColor.muted,
           }}
         >
-          {userData.name
-            .split(' ')
-            .map(part => part[0])
-            .join('')}
+          {ogHost}
         </div>
-        <div style={{ display: 'flex', fontSize: 32, color: '#ecf3f4' }}>
-          {userData.name}
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            width: 120,
-            height: 6,
-            marginLeft: 'auto',
-            borderRadius: 999,
-            background: 'linear-gradient(90deg, #5ddae0, #6bbaf0)',
-          }}
-        />
       </div>
     </div>,
-    {
-      ...size,
-    },
+    { ...size, fonts: await ogFonts() },
   );
 }

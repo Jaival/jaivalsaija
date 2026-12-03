@@ -1,5 +1,4 @@
 import { Metadata, Viewport } from 'next';
-import { Atkinson_Hyperlegible_Next } from 'next/font/google';
 import localFont from 'next/font/local';
 import React, { Suspense } from 'react';
 import { ThemeProvider } from '../utils/provider';
@@ -14,15 +13,21 @@ import userData from '@/utils/data';
 import './globals.css';
 
 // Both are variable fonts, so one file each covers every weight.
-// app/globals.css maps them to --font-sans and --font-mono.
-const atkinson = Atkinson_Hyperlegible_Next({
-  subsets: ['latin'],
+// app/globals.css maps them to --font-sans and --font-mono. Both are local
+// files so next/font can measure them and build a metric-matched fallback
+// (no layout shift on swap); next/font/google has no metrics for Atkinson Next.
+
+// Atkinson Hyperlegible Next (OFL 1.1, app/fonts/OFL-AtkinsonHyperlegibleNext.txt):
+// the Latin variable file from @fontsource-variable/atkinson-hyperlegible-next.
+const atkinson = localFont({
+  src: './fonts/AtkinsonHyperlegibleNext-Latin-VF.woff2',
+  weight: '200 800',
   display: 'swap',
   variable: '--font-atkinson',
 });
 
-// Obel Mono (OFL 1.1, app/fonts/OFL.txt), self-hosted: a Latin subset, weights
-// 400-700, made by scripts/subset-obel-mono.py.
+// Obel Mono (OFL 1.1, app/fonts/OFL-ObelMono.txt), self-hosted: a Latin subset,
+// weights 400-700, made by scripts/subset-obel-mono.py.
 const obelMono = localFont({
   src: './fonts/ObelMono-Latin-VF.woff2',
   weight: '400 700',

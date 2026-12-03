@@ -13,14 +13,17 @@ Mock-ups: `app/theme-lab/` (dev only; `?p=<palette>&f=<fonts>&focus=1&chrome=0`)
 - Headline entrance: **one subtle fade** (400 ms, 6 px; none under reduced motion).
 - Screenshots are committed for the review; deleted with the lab before merge.
 - `v4` branch cut at `b08c0af` (the production commit) and pushed.
-- Fonts: **Atkinson Hyperlegible Next + Obel Mono** (site, OG images, CV PDF). Obel Mono
-  (OFL 1.1, typographic.systems) replaced Atkinson Hyperlegible Mono on 2026-12-03, after the
-  side-by-side in `plans/v5-shots/fonts/compare-mono-*.png`. Self-hosted Latin subset, weights
-  400–700, 22 KB (`scripts/subset-obel-mono.py`). The subset has no arrows (Obel draws them
-  small); they come from the fallback font, as on v4. OG images / CV PDF use the static TTFs.
+- Fonts: **Atkinson Hyperlegible Next + Obel Mono** (site, OG images, CV PDF). Obel Mono (OFL 1.1,
+  typographic.systems) replaced Atkinson Hyperlegible Mono on 2026-12-03, after the side-by-side in
+  `plans/v5-shots/fonts/compare-mono-*.png`. Self-hosted Latin subset, weights 400–700, 22 KB
+  (`scripts/subset-obel-mono.py`). The subset has no arrows (Obel draws them small); they come from
+  the fallback font, as on v4. OG images / CV PDF use the static TTFs.
 - Photo: keep the current headshot uncropped ("left one"), at 60px, no shadow.
-- Approved: about text with the io1 → gp2 story (no 30/20); "ships" label removed (second muted paragraph); CV tagline → "Junior DevOps Engineer · AWS, GitHub Actions, Docker".
-- PR 1 note: E success darkened to `#2a7448` (4.39 → 4.95 on the code surface). Atkinson Next has no next/font fallback metrics (build warning); check CLS in Lighthouse. Obel Mono, a local font, gets them.
+- Approved: about text with the io1 → gp2 story (no 30/20); "ships" label removed (second muted
+  paragraph); CV tagline → "Junior DevOps Engineer · AWS, GitHub Actions, Docker".
+- PR 1 note: E success darkened to `#2a7448` (4.39 → 4.95 on the code surface). Atkinson Next has no
+  next/font fallback metrics (build warning); check CLS in Lighthouse. Obel Mono, a local font, gets
+  them.
 
 ## 1. Audit
 

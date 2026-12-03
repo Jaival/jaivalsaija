@@ -8,7 +8,7 @@ export interface CvLink {
 }
 
 export interface CvSkill {
-  /** Lowercase, like a CLI flag group: "ci_cd & iac". */
+  /** Sentence case, as a recruiter reads it: "CI/CD & IaC". */
   label: string;
   value: string;
   /** Started, not yet a skill I'd claim. Printed after "learning:". */
@@ -80,32 +80,32 @@ export const cv: Cv = {
     'Work permit: student residence permit (§16b AufenthG) – 20 h/week in semester, up to 40 h/week in breaks · Available immediately · Willing to relocate within Germany',
   photo: '/cv-photo.jpg',
   skills: [
-    { label: 'cloud', value: 'AWS (EC2, S3, IAM, VPC, CloudWatch), Firebase' },
+    { label: 'Cloud', value: 'AWS (EC2, S3, IAM, VPC, CloudWatch), Firebase' },
     {
-      label: 'ci_cd & iac',
+      label: 'CI/CD & IaC',
       value: 'GitHub Actions, Git, GitLab, Terraform (basics)',
     },
-    { label: 'containers', value: 'Docker' },
+    { label: 'Containers', value: 'Docker' },
     {
-      label: 'linux & scripting',
+      label: 'Linux & scripting',
       value: 'Linux administration, Bash, Python, cron',
     },
-    { label: 'monitoring', value: 'AWS CloudWatch alarms' },
+    { label: 'Monitoring', value: 'AWS CloudWatch alarms' },
     {
-      label: 'network & security',
+      label: 'Network & security',
       value: 'VPC segmentation, least-privilege IAM, subnetting, routing',
     },
     {
-      label: 'code & data',
+      label: 'Code & data',
       value: 'Python, JavaScript, TypeScript, Node.js, SQL (PostgreSQL, MySQL)',
     },
     {
-      label: 'kubernetes (beginner)',
+      label: 'Kubernetes (beginner)',
       value: 'kind, kubectl',
       learning: 'Helm, Prometheus, Grafana',
     },
     {
-      label: 'languages',
+      label: 'Languages',
       value:
         'English (C1) · German (A1, Goethe certificate 03/2023, learning A2) · Hindi, Gujarati (native)',
     },

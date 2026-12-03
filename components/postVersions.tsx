@@ -2,41 +2,34 @@ import Link from 'next/link';
 import { SectionLabel } from '@/components/pipeline';
 import { formatPostDate } from '@/utils/blog/kind';
 import type { PostVersionSummary } from '@/utils/blog/types';
-import Reveal from './Reveal';
 
 // Both views borrow from git: versions are commits on one branch, `main` is
 // the current version and `HEAD` is the one on screen. A version written for
 // a software release carries that release as a tag (`tag: v1.0.0`, as
-// `git log --decorate` prints it), linked to its release post. Amber marks
-// an older version being read, the same warm tone the site uses for
-// highlights.
+// `git log --decorate` prints it), linked to its release post. One accent:
+// an older version being read is marked in words, not in another colour.
 
-/** A ref beside a version, bordered like a blog row's kind tag. */
-const refTag =
-  'inline-block rounded-sm border px-1.5 font-mono text-sm leading-6 font-medium';
-const mainTag = `${refTag} border-primary/45 text-primary`;
-const headTag = `${refTag} border-highlight/60 text-highlight-strong`;
+/** A ref beside a version: plain mono text, like a blog row's kind. Refs
+ * (`main`, `HEAD`) are in the accent; a release tag is muted. */
+const refTag = 'font-mono text-sm leading-6';
+const refName = `${refTag} text-primary`;
 
 const textLink =
   'text-primary underline decoration-primary/40 underline-offset-4 transition-colors duration-200 ease-out hover:decoration-primary';
 
 function ReleaseTag({ release }: { release: string }) {
   return (
-    <span className={`${refTag} border-border text-muted-foreground`}>
-      tag: v{release}
-    </span>
+    <span className={`${refTag} text-muted-foreground`}>tag: v{release}</span>
   );
 }
 
 /** A version's dot: hollow, or filled for the one on screen. No size. */
-function dotClass(isHere: boolean, isOld: boolean) {
+function dotClass(isHere: boolean) {
   const base = 'shrink-0 rounded-full border-2';
   if (!isHere) {
     return `${base} border-primary bg-background`;
   }
-  return isOld
-    ? `${base} border-highlight bg-highlight`
-    : `${base} border-primary bg-primary`;
+  return `${base} border-primary bg-primary`;
 }
 
 interface VersionsProps {
@@ -64,11 +57,8 @@ export function VersionGraph({ versions, viewing }: VersionsProps) {
           const isHere = version === viewing;
           const node = (
             <>
-              <span
-                aria-hidden
-                className={`size-2.5 ${dotClass(isHere, isOld)}`}
-              />
-              v{version}
+              <span aria-hidden className={`size-2.5 ${dotClass(isHere)}`} />
+              {`v${version}`}
             </>
           );
           return (
@@ -99,11 +89,11 @@ export function VersionGraph({ versions, viewing }: VersionsProps) {
           );
         })}
       </ol>
-      <span className={mainTag}>main</span>
+      <span className={refName}>main</span>
       {here.release && <ReleaseTag release={here.release} />}
       {isOld ? (
         <span>
-          <span className='text-highlight-strong'>
+          <span className='text-primary'>
             Reading v{viewing} from {formatPostDate(here.date)}
           </span>
           {' · '}
@@ -138,12 +128,12 @@ export function VersionHistory({ versions, viewing }: VersionsProps) {
 
   return (
     <section id='history' className='mt-16 scroll-mt-28'>
-      <Reveal>
+      <div>
         <SectionLabel count={versions.length} className='mb-2'>
           history
         </SectionLabel>
         {isOld && (
-          <p className='mb-2 font-mono text-sm text-highlight-strong'>
+          <p className='mb-2 font-mono text-sm text-primary'>
             You&apos;re reading an older version
           </p>
         )}
@@ -179,11 +169,11 @@ export function VersionHistory({ versions, viewing }: VersionsProps) {
                       />
                       <span
                         aria-hidden
-                        className={`relative mt-[6px] size-3 ${dotClass(isHere, isOld)} ${isHere ? `ring-4 ${isOld ? 'ring-highlight/20' : 'ring-primary/15'}` : ''}`}
+                        className={`relative mt-[6px] size-3 ${dotClass(isHere)}`}
                       />
                     </span>
                     <span className='min-w-0'>
-                      <span className='flex flex-wrap items-center gap-1.5'>
+                      <span className='flex flex-wrap items-center gap-x-2'>
                         {isHere ? (
                           <span className='font-mono text-sm leading-6 text-foreground'>
                             v{version}
@@ -199,8 +189,8 @@ export function VersionHistory({ versions, viewing }: VersionsProps) {
                             v{version}
                           </Link>
                         )}
-                        {isCurrent && <span className={mainTag}>main</span>}
-                        {isHere && <span className={headTag}>HEAD</span>}
+                        {isCurrent && <span className={refName}>main</span>}
+                        {isHere && <span className={refName}>HEAD</span>}
                         {release && <ReleaseTag release={release} />}
                       </span>
                       {changes && (
@@ -231,7 +221,7 @@ export function VersionHistory({ versions, viewing }: VersionsProps) {
             },
           )}
         </ol>
-      </Reveal>
+      </div>
     </section>
   );
 }

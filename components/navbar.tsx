@@ -196,9 +196,9 @@ export default function Navbar() {
   }, [mobileMenuOpen]);
 
   return (
-    // Chrome seen on every page view: no entrance animation. A flat bar with
-    // a rule under it, like the top of a terminal window.
-    <div className='sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md reduced-transparency:bg-background reduced-transparency:backdrop-blur-none'>
+    // Chrome seen on every page view: no entrance animation. A solid bar
+    // with a rule under it, like the top of a terminal window.
+    <div className='sticky top-0 z-50 border-b border-border bg-background'>
       <nav aria-label='Main' className='relative'>
         <div className='flex items-center justify-between gap-4 max-w-4xl px-4 md:px-8 py-3 mx-auto'>
           <Link href='/' aria-label='Jaival Saija, home' className='rounded-sm'>
@@ -235,7 +235,7 @@ export default function Navbar() {
               exit={{ opacity: 0, scale: 0.96, y: -8 }}
               transition={{ duration: durations.fast, ease: easeOut }}
             >
-              <div className='flex flex-col p-2 bg-popover rounded-lg border border-border shadow-xl'>
+              <div className='flex flex-col p-2 bg-background rounded-lg border border-border'>
                 {navigationItems.map((item, index) => {
                   const isActive = isActivePath(pathName, item.href);
                   return (

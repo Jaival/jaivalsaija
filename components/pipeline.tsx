@@ -1,30 +1,11 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 
-// The shared parts of the "A · Pipeline" look: an engineer's terminal, with
-// lowercase mono labels, title lines with the date on the right and an accent
-// timeline beside jobs and projects. Every page builds from these; /cv is the
-// reference build. Mono text is never below text-sm (14 px), so the terminal
-// look stays readable.
+// The shared parts of the site's look: plain sans text, small muted mono
+// labels, rows split by thin top rules and the date in mono at the right.
+// Every page builds from these; /cv is the reference build. Mono text is never
+// below text-sm (14 px), so it stays readable.
 
-/** A decorative `$ command` above a page title. Hidden from screen readers. */
-export function CommandLine({
-  children,
-  className = '',
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <p
-      aria-hidden
-      className={`font-mono text-sm md:text-base font-medium text-primary break-words ${className}`}
-    >
-      {children}
-    </p>
-  );
-}
-
-/** The blinking block cursor that ends a command line. Still under reduced motion. */
+/** A blinking block cursor. Still under reduced motion. */
 export function Cursor() {
   return (
     <span
@@ -35,8 +16,8 @@ export function Cursor() {
 }
 
 /**
- * Lowercase mono section label with a rule that fills the rest of the line.
- * On a sub-page the first one is the page's `<h1>`, set larger as the title.
+ * A section label: small, muted, lowercase mono. On a sub-page the first one
+ * is the page's `<h1>`, set as a sans title instead.
  */
 export function SectionLabel({
   as: Heading = 'h2',
@@ -50,24 +31,22 @@ export function SectionLabel({
   children: ReactNode;
   className?: string;
 }) {
-  // A page title outranks the entry titles under it (text-lg), so it is
-  // larger, and may wrap: a long series title is wider than a phone.
-  const size =
-    Heading === 'h1' ? 'text-2xl md:text-3xl' : 'text-sm tracking-wide';
-  const wrap = Heading === 'h1' ? 'min-w-0' : 'whitespace-nowrap';
+  // A page title outranks the entry titles under it (text-lg), and may wrap:
+  // a long series title is wider than a phone.
+  const style =
+    Heading === 'h1'
+      ? 'mb-6 text-3xl md:text-4xl font-semibold tracking-tight text-balance text-foreground'
+      : 'mb-3 font-mono text-sm font-medium tracking-wide lowercase text-muted-foreground';
   return (
-    <Heading
-      className={`mb-5 flex items-center gap-3 font-mono font-bold text-primary ${size} ${className}`}
-    >
-      <span className={wrap}>
-        {children}
-        {count !== undefined && (
-          <span className='ml-2.5 font-normal text-muted-foreground'>
-            {count}
-          </span>
-        )}
-      </span>
-      <span aria-hidden className='h-px flex-1 bg-border' />
+    <Heading className={`${style} ${className}`}>
+      {children}
+      {/* The space keeps the accessible name "Projects 7", not "Projects7". */}
+      {count !== undefined && ' '}
+      {count !== undefined && (
+        <span className='ml-2.5 font-mono text-sm font-normal text-muted-foreground'>
+          {count}
+        </span>
+      )}
     </Heading>
   );
 }
@@ -101,19 +80,15 @@ export function TitleLine({
   );
 }
 
-/** 'Looking for' → 'looking_for': status labels read like shell flags. */
-export const flagLabel = (label: string) =>
-  label.toLowerCase().replaceAll(' ', '_');
-
 export interface Row {
   label: string;
   value: ReactNode;
 }
 
 /**
- * Label/value rows as a definition list: a mono accent label column and a
- * plain value. The label column is 11rem wide unless `labelWidth` says
- * otherwise; on phones the label sits above its value.
+ * Label/value rows as a definition list, each under a thin top rule: a muted
+ * label column and a plain value. The label column is 11rem wide unless
+ * `labelWidth` says otherwise; on phones the label sits above its value.
  */
 export function Rows({
   rows,
@@ -127,7 +102,7 @@ export function Rows({
 }) {
   return (
     <dl
-      className={`grid gap-x-6 gap-y-2 sm:grid-cols-[var(--label-width,11rem)_minmax(0,1fr)] ${className}`}
+      className={className}
       style={
         labelWidth
           ? ({ '--label-width': labelWidth } as CSSProperties)
@@ -135,19 +110,20 @@ export function Rows({
       }
     >
       {rows.map(row => (
-        <div key={row.label} className='contents'>
-          <dt className='pt-0.5 font-mono text-sm font-medium text-primary'>
-            {row.label}
-          </dt>
-          <dd className='mb-2 text-foreground sm:mb-0'>{row.value}</dd>
+        <div
+          key={row.label}
+          className='grid gap-x-6 gap-y-0.5 border-t border-border py-3 sm:grid-cols-[var(--label-width,11rem)_minmax(0,1fr)]'
+        >
+          <dt className='pt-0.5 text-sm text-muted-foreground'>{row.label}</dt>
+          <dd className='text-foreground'>{row.value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-/** The 2 px accent border beside a job or a project row. */
-export function Timeline({
+/** A job or a project: a thin rule above it. */
+export function RuledRow({
   as: Element = 'article',
   children,
   className = '',
@@ -157,18 +133,33 @@ export function Timeline({
   className?: string;
 }) {
   return (
-    <Element className={`border-l-2 border-primary pl-4 md:pl-5 ${className}`}>
+    <Element className={`border-t border-border pt-4 ${className}`}>
       {children}
     </Element>
   );
 }
 
-/** A small bordered mono tag for a blog row's kind (`release`, `update`). */
-export function KindTag({ children }: { children: string }) {
+/**
+ * A blog row's kind (`release`, `update`) as plain muted mono text. The real
+ * space after it keeps a heading's accessible name "release jobhunt-agent…",
+ * not "releasejobhunt-agent…". A flex parent drops that space, so it passes a
+ * wider margin instead.
+ */
+export function KindTag({
+  children,
+  className = 'mr-1',
+}: {
+  children: string;
+  className?: string;
+}) {
   return (
-    <span className='mr-2 inline-block rounded-sm border border-border px-1.5 font-mono text-sm leading-6 font-medium text-primary lowercase'>
-      {children}
-    </span>
+    <>
+      <span
+        className={`font-mono text-sm font-medium text-muted-foreground lowercase ${className}`}
+      >
+        {children}
+      </span>{' '}
+    </>
   );
 }
 

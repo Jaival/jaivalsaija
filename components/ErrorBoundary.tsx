@@ -32,7 +32,7 @@ export default class ErrorBoundary extends Component<Props, State> {
         // just failed. `scale(0.9)`, never `scale(0)` — an icon growing from
         // nothing reads as a cartoon, not as UI.
         <div className='min-h-svh flex items-center justify-center px-4'>
-          <div className='animate-enter text-center max-w-md mx-auto'>
+          <div className='text-center max-w-md mx-auto'>
             <div className='w-24 h-24 mx-auto mb-6 bg-destructive rounded-full flex items-center justify-center'>
               <svg
                 className='w-12 h-12 text-destructive-foreground'

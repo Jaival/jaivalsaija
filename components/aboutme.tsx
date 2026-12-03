@@ -1,20 +1,10 @@
-import type { CSSProperties } from 'react';
-import Reveal from '@/components/Reveal';
-import {
-  CommandLine,
-  Rows,
-  SectionLabel,
-  flagLabel,
-} from '@/components/pipeline';
+import { Rows, SectionLabel } from '@/components/pipeline';
 import SkillRows from '@/components/skillRows';
 import userData from '@/utils/data';
 
 // /aboutme: the one-line lead, the story, then the CV's skill rows (from
 // utils/cv.ts, like /cv and the PDF) with "learning:" items marked, and the
 // status a recruiter filters on.
-
-/** Entrance stagger step, in `.animate-enter` units. */
-const step = (index: number) => ({ '--stagger': index }) as CSSProperties;
 
 export default function AboutMe() {
   const { about, availability, resumeUrl } = userData;
@@ -23,19 +13,15 @@ export default function AboutMe() {
     <section className='min-h-svh pt-10 md:pt-16 pb-20'>
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
         {/* Above the fold: CSS entrance, visible before hydration. */}
-        <div className='animate-enter' style={step(1)}>
-          <CommandLine className='mb-1'>$ whoami</CommandLine>
-          <SectionLabel as='h1'>about</SectionLabel>
+        <div>
+          <SectionLabel as='h1'>About</SectionLabel>
         </div>
 
-        <p
-          className='animate-enter text-lg md:text-xl text-foreground leading-relaxed'
-          style={step(2)}
-        >
+        <p className='text-lg md:text-xl text-foreground leading-relaxed'>
           {about.title}
         </p>
 
-        <section className='animate-enter mt-12' style={step(3)}>
+        <section className='mt-12'>
           <SectionLabel>story</SectionLabel>
           <div className='space-y-4'>
             {about.description.map(paragraph => (
@@ -46,22 +32,16 @@ export default function AboutMe() {
           </div>
         </section>
 
-        <Reveal as='section' className='mt-12'>
+        <section className='mt-12'>
           <SectionLabel>skills</SectionLabel>
           <SkillRows />
-        </Reveal>
+        </section>
 
         {/* The facts only: home shows the same rows, and the old "I'm
             looking for…" sentence said the first one twice. */}
-        <Reveal as='section' className='mt-12'>
+        <section className='mt-12'>
           <SectionLabel>status</SectionLabel>
-          <Rows
-            labelWidth='8rem'
-            rows={availability.facts.map(({ label, value }) => ({
-              label: flagLabel(label),
-              value,
-            }))}
-          />
+          <Rows labelWidth='8rem' rows={availability.facts} />
           {/* A static file, so a plain <a>; Link would try a client route. */}
           <a
             href={resumeUrl}
@@ -70,7 +50,7 @@ export default function AboutMe() {
           >
             Download CV
           </a>
-        </Reveal>
+        </section>
       </div>
     </section>
   );

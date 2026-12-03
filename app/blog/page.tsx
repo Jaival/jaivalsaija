@@ -1,7 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
-import { CommandLine, Rows, SectionLabel } from '@/components/pipeline';
+import { Rows, SectionLabel } from '@/components/pipeline';
 import PostRows, { mutedLink } from '@/components/postRows';
 import series from '@/content/series';
 import { getBlog, type Post } from '@/utils/blog';
@@ -14,8 +13,6 @@ export const metadata: Metadata = {
   description:
     "What I'm building and learning: longer posts on DevOps and cloud work, and short updates in between.",
 };
-
-const step = (index: number) => ({ '--stagger': index }) as CSSProperties;
 
 const plural = (count: number, word: string) =>
   `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -51,12 +48,11 @@ export default async function BlogPage() {
     <section className='min-h-svh pt-10 md:pt-16 pb-20'>
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
         {/* Above the fold: CSS entrance, visible before hydration. */}
-        <div className='animate-enter' style={step(1)}>
-          <CommandLine className='mb-1'>$ tail -f ~/blog</CommandLine>
-          <SectionLabel as='h1'>blog</SectionLabel>
+        <div>
+          <SectionLabel as='h1'>Blog</SectionLabel>
         </div>
 
-        <div className='animate-enter' style={step(2)}>
+        <div>
           <p className='text-lg md:text-xl text-foreground leading-relaxed'>
             What I&apos;m building and learning. Longer write-ups, and short
             updates in between.
@@ -68,7 +64,7 @@ export default async function BlogPage() {
         </div>
 
         {seriesIds.length > 0 && (
-          <section className='animate-enter mt-12' style={step(3)}>
+          <section className='mt-12'>
             <SectionLabel count={seriesIds.length}>series</SectionLabel>
             <Rows
               labelWidth='10rem'
@@ -97,12 +93,12 @@ export default async function BlogPage() {
         )}
 
         <section className='mt-12'>
-          <div className='animate-enter' style={step(4)}>
+          <div>
             <SectionLabel count={posts.length} className='mb-1'>
               all posts
             </SectionLabel>
           </div>
-          <PostRows posts={posts} firstStep={5} />
+          <PostRows posts={posts} />
         </section>
       </div>
     </section>

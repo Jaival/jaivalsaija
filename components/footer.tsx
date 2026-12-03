@@ -1,4 +1,5 @@
 import userData from 'utils/data';
+import FamilyPicker from '@/components/familyPicker';
 
 // Contact routes on every page, so the CV is never more than one click away.
 // LinkedIn and GitHub first: they're what recruiters check.
@@ -12,11 +13,11 @@ const footerLinks = [
 
 const dot = <span aria-hidden>·</span>;
 
-/** One mono line, `·` separated, under a rule. */
+/** Mono lines, `·` separated, under a rule: contact, then the colour family. */
 export default function Footer() {
   return (
     <footer className='border-t border-border'>
-      <div className='max-w-4xl px-4 md:px-8 py-8 mx-auto'>
+      <div className='max-w-4xl px-4 md:px-8 py-8 mx-auto space-y-3'>
         <nav aria-label='Contact'>
           <ul className='flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-sm text-muted-foreground'>
             <li>© {new Date().getFullYear()} Jaival Saija</li>
@@ -37,6 +38,7 @@ export default function Footer() {
             ))}
           </ul>
         </nav>
+        <FamilyPicker />
       </div>
     </footer>
   );

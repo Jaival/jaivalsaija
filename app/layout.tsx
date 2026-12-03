@@ -1,5 +1,5 @@
 import { Metadata, Viewport } from 'next';
-import { JetBrains_Mono, Space_Grotesk } from 'next/font/google';
+import localFont from 'next/font/local';
 import React, { Suspense } from 'react';
 import { ThemeProvider } from '../utils/provider';
 import Navbar from '@/components/navbar';
@@ -8,23 +8,31 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { feedPath } from '@/utils/blog/paths';
 import { siteUrl } from '@/utils/site';
-import { themeColor } from '@/utils/theme';
+import { defaultFamily, familyScript, themeColor } from '@/utils/theme';
 import userData from '@/utils/data';
 import './globals.css';
 
-const spaceGrotesk = Space_Grotesk({
-  weight: ['400', '500', '600', '700'],
-  subsets: ['latin'],
+// Both are variable fonts, so one file each covers every weight.
+// app/globals.css maps them to --font-sans and --font-mono. Both are local
+// files so next/font can measure them and build a metric-matched fallback
+// (no layout shift on swap); next/font/google has no metrics for Atkinson Next.
+
+// Atkinson Hyperlegible Next (OFL 1.1, app/fonts/OFL-AtkinsonHyperlegibleNext.txt):
+// the Latin variable file from @fontsource-variable/atkinson-hyperlegible-next.
+const atkinson = localFont({
+  src: './fonts/AtkinsonHyperlegibleNext-Latin-VF.woff2',
+  weight: '200 800',
   display: 'swap',
-  variable: '--font-space-grotesk',
+  variable: '--font-atkinson',
 });
 
-// The mono accent of the Pipeline look, site-wide. A variable font, so one
-// file covers every weight. app/globals.css maps it to --font-mono.
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
+// Obel Mono (OFL 1.1, app/fonts/OFL-ObelMono.txt), self-hosted: a Latin subset,
+// weights 400-700, made by scripts/subset-obel-mono.py.
+const obelMono = localFont({
+  src: './fonts/ObelMono-Latin-VF.woff2',
+  weight: '400 700',
   display: 'swap',
-  variable: '--font-jetbrains-mono',
+  variable: '--font-obel-mono',
 });
 
 // Written once: the browser tab, the Open Graph card and the Twitter card
@@ -79,11 +87,18 @@ export const metadata: Metadata = {
 };
 
 // Tints the mobile browser chrome (status bar / URL bar) to match the page.
-// The navbar keeps these in sync when the theme is toggled by hand.
+// The theme toggle and the family script keep these in step with the
+// visitor's choice (utils/theme.ts).
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: themeColor.light },
-    { media: '(prefers-color-scheme: dark)', color: themeColor.dark },
+    {
+      media: '(prefers-color-scheme: light)',
+      color: themeColor[defaultFamily].light,
+    },
+    {
+      media: '(prefers-color-scheme: dark)',
+      color: themeColor[defaultFamily].dark,
+    },
   ],
   colorScheme: 'light dark',
 };
@@ -96,26 +111,22 @@ export default function RootLayout({
   return (
     <html
       lang='en'
-      className={`${spaceGrotesk.variable} ${jetBrainsMono.variable}`}
+      className={`${atkinson.variable} ${obelMono.variable}`}
       data-scroll-behavior='smooth'
       suppressHydrationWarning
     >
+      <head>
+        {/* Sets the stored colour family before first paint (utils/theme.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: familyScript }} />
+      </head>
       <body className='min-h-svh text-foreground antialiased'>
-        {/* Reveal ships at opacity 0 and JS fades it in. Without JS, show it. */}
-        <noscript>
-          <style>
-            {'[data-reveal]{opacity:1!important;transform:none!important}'}
-          </style>
-        </noscript>
         <ThemeProvider
           attribute='class'
           defaultTheme='system'
           enableSystem
           disableTransitionOnChange
         >
-          <div className='flex min-h-svh flex-col grow app-bg'>
-            {/* Subtle noise overlay for depth */}
-            <div className='noise-overlay' />
+          <div className='flex min-h-svh flex-col grow'>
             {/* First tab stop on every page; shown only while focused. */}
             <a
               href='#main'

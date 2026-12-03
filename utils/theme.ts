@@ -66,7 +66,18 @@ export function setFamily(family: Family) {
 // Runs before first paint (inline in app/layout.tsx), so a stored family
 // never flashes Amber. It checks the stored value against the known families
 // and fixes the theme-color tags the layout rendered for Amber.
-const stored = Object.fromEntries(
-  Object.entries(themeColor).filter(([family]) => family !== defaultFamily),
-);
-export const familyScript = `(function(){try{var f=localStorage.getItem('${familyStorageKey}'),s=${JSON.stringify(stored)},c=s.hasOwnProperty(f)&&s[f];if(c){document.documentElement.dataset.family=f;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c[/dark/.test(m.media)?'dark':'light']})}}catch(e){}})()`;
+// The colours are constants, but escape what could end the <script> or break
+// the JS anyway, so the inline code never depends on an unchecked value.
+const unsafe: Record<string, string> = {
+  '<': '\\u003C',
+  '>': '\\u003E',
+  '/': '\\u002F',
+  '\u2028': '\\u2028',
+  '\u2029': '\\u2029',
+};
+const stored = JSON.stringify(
+  Object.fromEntries(
+    Object.entries(themeColor).filter(([family]) => family !== defaultFamily),
+  ),
+).replace(/[<>/\u2028\u2029]/g, char => unsafe[char]);
+export const familyScript = `(function(){try{var f=localStorage.getItem('${familyStorageKey}'),s=${stored},c=s.hasOwnProperty(f)&&s[f];if(c){document.documentElement.dataset.family=f;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c[/dark/.test(m.media)?'dark':'light']})}}catch(e){}})()`;

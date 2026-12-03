@@ -54,15 +54,15 @@
   color-scheme: dark;
 }
 
-/* Essential modern features */
 @theme inline {
-  /* next/font sets --font-space-grotesk on <html> (app/layout.tsx); this is
-     what makes it the site font. */
-  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  /* JetBrains Mono, also from next/font, for every mono accent: command
-     lines, section labels, dates, nav. Ligatures stay on (its default). */
+  /* next/font sets --font-atkinson / --font-obel-mono on <html>
+     (app/layout.tsx). Atkinson Hyperlegible Next: made for low-vision
+     readers, so I/l/1 and 0/O never look alike. Obel Mono is for the logo,
+     section labels, dates, statuses and code. Its subset has no arrows
+     (← → ↓); those come from the fallbacks below. */
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
   --font-mono:
-    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
+    var(--font-obel-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
     monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -71,141 +71,79 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
   --color-highlight: var(--highlight);
-  --color-highlight-foreground: var(--highlight-foreground);
   --color-highlight-strong: var(--highlight-strong);
-  --color-brand-from: var(--brand-from);
-  --color-brand-to: var(--brand-to);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* Theme variables — "Tidewater" palette.
-   One brand hue (teal, ~205), a warm coral highlight, and neutrals tinted
-   toward the brand hue instead of shadcn's default slate. Every text pair
-   below clears WCAG AA (4.5:1) in its theme. */
+/* Theme variables — "Amber". Light is E (amber on paper), dark is A (amber
+   terminal). Flat: one accent, no gradients. Every text pair clears WCAG AA
+   (4.5:1); test/palette-contrast.test.ts reads this file and checks them.
+   utils/theme.ts repeats --background for <meta name="theme-color">. */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.985 0.004 200);
-  --foreground: oklch(0.2 0.03 220);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.03 220);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.03 220);
-  --primary: oklch(0.5 0.09 205);
-  --primary-foreground: oklch(0.985 0.006 200);
-  --secondary: oklch(0.95 0.018 200);
-  --secondary-foreground: oklch(0.28 0.05 215);
-  --muted: oklch(0.955 0.01 200);
-  --muted-foreground: oklch(0.5 0.025 220);
-  --accent: oklch(0.94 0.03 200);
-  --accent-foreground: oklch(0.28 0.05 215);
-  --destructive: oklch(0.577 0.215 27);
-  --destructive-foreground: oklch(0.985 0.006 200);
-  --success: oklch(0.52 0.13 155);
-  --success-foreground: oklch(0.985 0.006 200);
-  --warning: oklch(0.54 0.13 60);
-  --warning-foreground: oklch(0.985 0.006 200);
-  --border: oklch(0.91 0.012 210);
-  --input: oklch(0.91 0.012 210);
-  --ring: oklch(0.62 0.1 205);
-  /* Warm counterpoint: badges, highlights, the hero glow. Text in this
-     colour uses --highlight-strong. */
-  --highlight: oklch(0.78 0.12 40);
-  --highlight-foreground: oklch(0.3 0.08 35);
-  --highlight-strong: oklch(0.55 0.16 35);
-  /* Brand gradient (headings, primary CTA): teal into blue */
-  --brand-from: oklch(0.5 0.09 205);
-  --brand-to: oklch(0.52 0.13 245);
-  /* shadcn's chart tokens. Nothing uses them since v4. */
-  --chart-1: oklch(0.5 0.09 205);
-  --chart-2: oklch(0.68 0.15 40);
-  --chart-3: oklch(0.62 0.11 150);
-  --chart-4: oklch(0.75 0.14 80);
-  --chart-5: oklch(0.55 0.13 245);
-  --sidebar: oklch(0.97 0.008 200);
-  --sidebar-foreground: oklch(0.2 0.03 220);
-  --sidebar-primary: oklch(0.5 0.09 205);
-  --sidebar-primary-foreground: oklch(0.985 0.006 200);
-  --sidebar-accent: oklch(0.94 0.03 200);
-  --sidebar-accent-foreground: oklch(0.28 0.05 215);
-  --sidebar-border: oklch(0.91 0.012 210);
-  --sidebar-ring: oklch(0.62 0.1 205);
+  --radius: 0.5rem;
+  --background: #faf8f3;
+  --foreground: #1a1917;
+  /* Secondary text: org, stack, summaries */
+  --muted-foreground: #55524b;
+  /* Surface: code blocks, inline code, hover fills */
+  --muted: #f2efe7;
+  --border: #e5e0d6;
+  --primary: #9a5b00;
+  --primary-foreground: #ffffff;
+  --success: #2a7448;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --ring: var(--primary);
+  /* Aliases until their components are restyled: one accent, flat page */
+  --card: var(--background);
+  --popover: var(--background);
+  --input: var(--border);
+  --warning: var(--primary);
+  --highlight: var(--primary);
+  --highlight-strong: var(--primary);
+  /* Code blocks: Shiki's css-variables theme (next.config.js) */
+  --shiki-foreground: var(--foreground);
+  --shiki-background: var(--muted);
+  --shiki-token-keyword: var(--primary);
+  --shiki-token-string: var(--success);
+  --shiki-token-string-expression: var(--success);
+  --shiki-token-comment: #5f5b54;
+  --shiki-token-constant: #8a4a1c;
+  --shiki-token-function: #3d5a80;
+  --shiki-token-parameter: var(--foreground);
+  --shiki-token-punctuation: var(--muted-foreground);
+  --shiki-token-link: var(--primary);
+  --shiki-token-inserted: var(--success);
+  --shiki-token-deleted: var(--destructive);
+  --shiki-token-changed: var(--primary);
 }
 
 .dark {
-  --background: oklch(0.18 0.02 225);
-  --foreground: oklch(0.96 0.008 200);
-  --card: oklch(0.22 0.024 225);
-  --card-foreground: oklch(0.96 0.008 200);
-  --popover: oklch(0.22 0.024 225);
-  --popover-foreground: oklch(0.96 0.008 200);
-  --primary: oklch(0.82 0.11 200);
-  --primary-foreground: oklch(0.2 0.04 220);
-  --secondary: oklch(0.27 0.025 225);
-  --secondary-foreground: oklch(0.96 0.008 200);
-  --muted: oklch(0.27 0.025 225);
-  --muted-foreground: oklch(0.72 0.02 215);
-  --accent: oklch(0.29 0.04 210);
-  --accent-foreground: oklch(0.96 0.008 200);
-  --destructive: oklch(0.7 0.17 25);
-  --destructive-foreground: oklch(0.2 0.04 220);
-  --success: oklch(0.78 0.13 155);
-  --success-foreground: oklch(0.2 0.04 220);
-  --warning: oklch(0.82 0.13 80);
-  --warning-foreground: oklch(0.2 0.04 220);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.7 0.1 205);
-  --highlight: oklch(0.8 0.12 45);
-  --highlight-foreground: oklch(0.25 0.06 35);
-  --highlight-strong: oklch(0.8 0.12 45);
-  --brand-from: oklch(0.82 0.11 200);
-  --brand-to: oklch(0.76 0.11 240);
-  --chart-1: oklch(0.82 0.11 200);
-  --chart-2: oklch(0.78 0.13 45);
-  --chart-3: oklch(0.78 0.12 150);
-  --chart-4: oklch(0.84 0.13 85);
-  --chart-5: oklch(0.72 0.13 250);
-  --sidebar: oklch(0.22 0.024 225);
-  --sidebar-foreground: oklch(0.96 0.008 200);
-  --sidebar-primary: oklch(0.82 0.11 200);
-  --sidebar-primary-foreground: oklch(0.2 0.04 220);
-  --sidebar-accent: oklch(0.29 0.04 210);
-  --sidebar-accent-foreground: oklch(0.96 0.008 200);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.7 0.1 205);
+  --background: #121211;
+  --foreground: #edeae3;
+  --muted-foreground: #b5b1a8;
+  --muted: #1a1a18;
+  --border: #262522;
+  --primary: #e9a23b;
+  --primary-foreground: #121211;
+  --success: #7fc08a;
+  --destructive: #f2867a;
+  --destructive-foreground: #121211;
+  --shiki-token-comment: #a8a49c;
+  --shiki-token-constant: #e8b98a;
+  --shiki-token-function: #9fc3e8;
 }
 
 /* Essential base styles */
@@ -266,33 +204,6 @@
   }
 }
 
-/* Layered, subtle radial gradient background that adapts to theme.
-   Painted on a fixed layer instead of background-attachment: fixed, which
-   repaints on every scroll frame (and is ignored on iOS). */
-.app-bg::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    radial-gradient(
-      1200px 800px at 10% -10%,
-      color-mix(in oklch, var(--ring) 18%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      1000px 600px at 110% 10%,
-      color-mix(in oklch, var(--primary) 10%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      800px 500px at 20% 120%,
-      color-mix(in oklch, var(--accent) 12%, transparent),
-      transparent 60%
-    );
-}
-
 /* Page entrance: pure CSS so server-rendered content animates in without
    waiting for hydration, and stays smooth while the main thread is busy.
    Stagger siblings with style={{ '--stagger': index }}.
@@ -343,47 +254,10 @@
   }
 }
 
-/* Subtle noise overlay for depth */
-.noise-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  mix-blend-mode: soft-light;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100' height='100' filter='url(%23n)'/></svg>");
-  background-size: 200px 200px;
-}
-
-.dark .noise-overlay {
-  opacity: 0.05;
-}
-
-/* Blog code blocks (rehype-pretty-code). Shiki writes both themes into each
-   token as --shiki-light / --shiki-dark, so the .dark class picks one with no
-   re-render and no flash. Backgrounds come from the <pre> in
-   mdx-components.tsx, not from the Shiki theme. */
-code[data-theme*=' '],
-code[data-theme*=' '] span {
-  color: var(--shiki-light);
-}
-
-.dark code[data-theme*=' '],
-.dark code[data-theme*=' '] span {
-  color: var(--shiki-dark);
-}
-
-/* Both themes' comment grey misses AA (4.5:1) on the code block background:
-   github-light #6A737D ≈ 4.4, github-dark-dimmed #768390 ≈ 4.3. Swap in the
-   darker / lighter grey from the same GitHub palettes. */
-html:not(.dark) code[data-theme*=' '] span[style*='--shiki-light:#6A737D'] {
-  color: #57606a;
-}
-
-.dark code[data-theme*=' '] span[style*='--shiki-dark:#768390'] {
-  color: #8b949e;
-}
-
+/* Blog code blocks (rehype-pretty-code). Shiki's css-variables theme writes
+   var(--shiki-token-*) into each token; the values live with the theme
+   tokens above, so code follows the theme with no re-render. Backgrounds
+   come from the <pre> in mdx-components.tsx, not from Shiki. */
 [data-rehype-pretty-code-figure] code {
   display: grid;
   min-width: 100%;

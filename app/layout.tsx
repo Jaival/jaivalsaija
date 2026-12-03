@@ -1,5 +1,6 @@
 import { Metadata, Viewport } from 'next';
-import { JetBrains_Mono, Space_Grotesk } from 'next/font/google';
+import { Atkinson_Hyperlegible_Next } from 'next/font/google';
+import localFont from 'next/font/local';
 import React, { Suspense } from 'react';
 import { ThemeProvider } from '../utils/provider';
 import Navbar from '@/components/navbar';
@@ -12,19 +13,21 @@ import { themeColor } from '@/utils/theme';
 import userData from '@/utils/data';
 import './globals.css';
 
-const spaceGrotesk = Space_Grotesk({
-  weight: ['400', '500', '600', '700'],
+// Both are variable fonts, so one file each covers every weight.
+// app/globals.css maps them to --font-sans and --font-mono.
+const atkinson = Atkinson_Hyperlegible_Next({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-space-grotesk',
+  variable: '--font-atkinson',
 });
 
-// The mono accent of the Pipeline look, site-wide. A variable font, so one
-// file covers every weight. app/globals.css maps it to --font-mono.
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
+// Obel Mono (OFL 1.1, app/fonts/OFL.txt), self-hosted: a Latin subset, weights
+// 400-700, made by scripts/subset-obel-mono.py.
+const obelMono = localFont({
+  src: './fonts/ObelMono-Latin-VF.woff2',
+  weight: '400 700',
   display: 'swap',
-  variable: '--font-jetbrains-mono',
+  variable: '--font-obel-mono',
 });
 
 // Written once: the browser tab, the Open Graph card and the Twitter card
@@ -96,7 +99,7 @@ export default function RootLayout({
   return (
     <html
       lang='en'
-      className={`${spaceGrotesk.variable} ${jetBrainsMono.variable}`}
+      className={`${atkinson.variable} ${obelMono.variable}`}
       data-scroll-behavior='smooth'
       suppressHydrationWarning
     >
@@ -113,9 +116,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className='flex min-h-svh flex-col grow app-bg'>
-            {/* Subtle noise overlay for depth */}
-            <div className='noise-overlay' />
+          <div className='flex min-h-svh flex-col grow'>
             {/* First tab stop on every page; shown only while focused. */}
             <a
               href='#main'

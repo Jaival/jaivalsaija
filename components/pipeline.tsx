@@ -40,6 +40,8 @@ export function SectionLabel({
   return (
     <Heading className={`${style} ${className}`}>
       {children}
+      {/* The space keeps the accessible name "Projects 7", not "Projects7". */}
+      {count !== undefined && ' '}
       {count !== undefined && (
         <span className='ml-2.5 font-mono text-sm font-normal text-muted-foreground'>
           {count}
@@ -137,12 +139,27 @@ export function RuledRow({
   );
 }
 
-/** A blog row's kind (`release`, `update`) as plain muted mono text. */
-export function KindTag({ children }: { children: string }) {
+/**
+ * A blog row's kind (`release`, `update`) as plain muted mono text. The real
+ * space after it keeps a heading's accessible name "release jobhunt-agent…",
+ * not "releasejobhunt-agent…". A flex parent drops that space, so it passes a
+ * wider margin instead.
+ */
+export function KindTag({
+  children,
+  className = 'mr-1',
+}: {
+  children: string;
+  className?: string;
+}) {
   return (
-    <span className='mr-2 font-mono text-sm font-medium text-muted-foreground lowercase'>
-      {children}
-    </span>
+    <>
+      <span
+        className={`font-mono text-sm font-medium text-muted-foreground lowercase ${className}`}
+      >
+        {children}
+      </span>{' '}
+    </>
   );
 }
 

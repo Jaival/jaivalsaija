@@ -62,7 +62,7 @@ export interface Cv {
 
 export const cv: Cv = {
   name: 'Jaival Saija',
-  tagline: '$ junior-devops-engineer --aws --github-actions --docker',
+  tagline: 'Junior DevOps Engineer · AWS, GitHub Actions, Docker',
   profile:
     'M.Sc. Computer Science student at RPTU Kaiserslautern (Distributed Systems, Network Security; graduating 09/2027) with 10 months as a Junior DevOps Engineer (06/2021 – 03/2022): built GitHub Actions deploy pipelines to AWS for 2 products, ran AWS (EC2, S3, IAM, VPC) for a 7-server Dev/Stage/Production setup, and resolved 50+ production incidents. Team project on software-defined radio (Python, GNU Radio, Git) in winter semester 2025/26; since 08/2026 building projects with GitHub Actions CI, now a Kubernetes lab on kind.',
   email: 'saijajaival@gmail.com',

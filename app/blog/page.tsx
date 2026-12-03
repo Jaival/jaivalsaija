@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { CommandLine, Rows, SectionLabel } from '@/components/pipeline';
+import { Rows, SectionLabel } from '@/components/pipeline';
 import PostRows, { mutedLink } from '@/components/postRows';
 import series from '@/content/series';
 import { getBlog, type Post } from '@/utils/blog';
@@ -49,8 +49,7 @@ export default async function BlogPage() {
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
         {/* Above the fold: CSS entrance, visible before hydration. */}
         <div>
-          <CommandLine className='mb-1'>$ tail -f ~/blog</CommandLine>
-          <SectionLabel as='h1'>blog</SectionLabel>
+          <SectionLabel as='h1'>Blog</SectionLabel>
         </div>
 
         <div>

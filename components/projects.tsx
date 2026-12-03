@@ -2,9 +2,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   BareUrl,
-  CommandLine,
+  RuledRow,
   SectionLabel,
-  Timeline,
   TitleLine,
 } from '@/components/pipeline';
 import userData, { type Project } from '@/utils/data';
@@ -30,7 +29,7 @@ function ProjectRow({ project }: { project: Project }) {
   } = project;
 
   return (
-    <Timeline>
+    <RuledRow>
       <TitleLine as='h2' title={title} org={stack.join(', ')} dates={dates} />
       {(githubUrl || websiteUrl) && (
         <p className='mt-1 flex flex-wrap items-baseline gap-x-2'>
@@ -91,7 +90,7 @@ function ProjectRow({ project }: { project: Project }) {
           </div>
         )}
       </div>
-    </Timeline>
+    </RuledRow>
   );
 }
 
@@ -102,11 +101,8 @@ export default function Projects() {
     <section className='min-h-svh pt-10 md:pt-16 pb-20'>
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
         <div>
-          <CommandLine className='mb-1'>
-            $ ls ~/projects --sort=devops
-          </CommandLine>
           <SectionLabel as='h1' count={projects.length}>
-            projects
+            Projects
           </SectionLabel>
         </div>
 

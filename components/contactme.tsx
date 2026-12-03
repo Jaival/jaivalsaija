@@ -1,5 +1,5 @@
 import ContactForm from '@/components/contactForm';
-import { CommandLine, Rows, SectionLabel } from '@/components/pipeline';
+import { Rows, SectionLabel } from '@/components/pipeline';
 import userData from '@/utils/data';
 import { siteUrl } from '@/utils/site';
 
@@ -24,8 +24,7 @@ export default function ContactMe() {
     <section className='min-h-svh pt-10 md:pt-16 pb-20'>
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
         <div>
-          <CommandLine className='mb-1'>$ ping jaival</CommandLine>
-          <SectionLabel as='h1'>contact</SectionLabel>
+          <SectionLabel as='h1'>Contact</SectionLabel>
         </div>
 
         <p className='text-lg md:text-xl text-foreground leading-relaxed'>

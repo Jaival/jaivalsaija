@@ -1,13 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import {
-  BareUrl,
-  CommandLine,
-  Rows,
-  SectionLabel,
-  type Row,
-} from '@/components/pipeline';
+import { BareUrl, Rows, SectionLabel, type Row } from '@/components/pipeline';
 import PostRows, { mutedLink } from '@/components/postRows';
 import series, { type SeriesId } from '@/content/series';
 import { getBlog } from '@/utils/blog';
@@ -98,10 +92,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
         </Link>
 
         <div>
-          <CommandLine className='mb-1'>$ ls ~/blog/series/{id}</CommandLine>
-          <SectionLabel as='h1' className='lowercase'>
-            {title}
-          </SectionLabel>
+          <SectionLabel as='h1'>{title}</SectionLabel>
         </div>
 
         <div>

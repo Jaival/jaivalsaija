@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { CommandLine, SectionLabel, TitleLine } from '@/components/pipeline';
+import { SectionLabel, TitleLine } from '@/components/pipeline';
 import CvEntry from '@/components/cvEntry';
 import SkillRows from '@/components/skillRows';
 import { cv } from '@/utils/cv';
@@ -39,7 +39,7 @@ export default function CvPage() {
             <h1 className='text-4xl md:text-5xl font-bold tracking-tight text-foreground'>
               {cv.name}
             </h1>
-            <CommandLine className='mt-2'>{cv.tagline}</CommandLine>
+            <p className='mt-2 text-lg text-muted-foreground'>{cv.tagline}</p>
             <div className='mt-4 space-y-1 text-muted-foreground'>
               <p>
                 {cv.location} ·{' '}

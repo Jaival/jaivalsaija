@@ -1,9 +1,4 @@
-import {
-  CommandLine,
-  Rows,
-  SectionLabel,
-  flagLabel,
-} from '@/components/pipeline';
+import { Rows, SectionLabel } from '@/components/pipeline';
 import SkillRows from '@/components/skillRows';
 import userData from '@/utils/data';
 
@@ -19,8 +14,7 @@ export default function AboutMe() {
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
         {/* Above the fold: CSS entrance, visible before hydration. */}
         <div>
-          <CommandLine className='mb-1'>$ whoami</CommandLine>
-          <SectionLabel as='h1'>about</SectionLabel>
+          <SectionLabel as='h1'>About</SectionLabel>
         </div>
 
         <p className='text-lg md:text-xl text-foreground leading-relaxed'>
@@ -47,13 +41,7 @@ export default function AboutMe() {
             looking for…" sentence said the first one twice. */}
         <section className='mt-12'>
           <SectionLabel>status</SectionLabel>
-          <Rows
-            labelWidth='8rem'
-            rows={availability.facts.map(({ label, value }) => ({
-              label: flagLabel(label),
-              value,
-            }))}
-          />
+          <Rows labelWidth='8rem' rows={availability.facts} />
           {/* A static file, so a plain <a>; Link would try a client route. */}
           <a
             href={resumeUrl}

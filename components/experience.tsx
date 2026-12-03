@@ -1,5 +1,5 @@
 import CvEntry from '@/components/cvEntry';
-import { CommandLine, SectionLabel } from '@/components/pipeline';
+import { SectionLabel } from '@/components/pipeline';
 import { cv } from '@/utils/cv';
 import userData from '@/utils/data';
 
@@ -13,8 +13,7 @@ export default function Experience() {
     <section className='min-h-svh pt-10 md:pt-16 pb-20'>
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
         <div>
-          <CommandLine className='mb-1'>$ git log --career</CommandLine>
-          <SectionLabel as='h1'>experience</SectionLabel>
+          <SectionLabel as='h1'>Experience</SectionLabel>
         </div>
 
         <div className='space-y-5'>

@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CommitRail } from '@/components/backToTop';
-import { CommandLine } from '@/components/pipeline';
 import PostCover from '@/components/postCover';
 import PostMeta from '@/components/postMeta';
 import { mutedLink } from '@/components/postRows';
@@ -15,22 +14,18 @@ const TITLE_ID = 'post-title';
  * A post's page: back link, header, cover and body. Shared by the current
  * version and the older ones, so an old version reads exactly as it did.
  * `versions` goes under the summary, `children` after the body. Long posts
- * get the back-to-top rail. `oldVersion` is the number of an older version
- * on screen; it only changes the decorative command line.
+ * get the back-to-top rail.
  */
 export default function PostArticle({
   post,
-  oldVersion,
   versions,
   children,
 }: {
   post: Post;
-  oldVersion?: number;
   versions?: ReactNode;
   children?: ReactNode;
 }) {
   const { Content } = post;
-  const file = `blog/${post.slug}.mdx`;
 
   // Above the fold: the CSS entrance, so the title is readable before JS.
   // The page lines up with the nav (max-w-4xl); text keeps a reading width.
@@ -44,11 +39,6 @@ export default function PostArticle({
 
           <header className='mb-10'>
             <div>
-              <CommandLine className='mb-3'>
-                {oldVersion
-                  ? `$ git show v${oldVersion}:${file}`
-                  : `$ cat ~/${file}`}
-              </CommandLine>
               <PostMeta {...post} />
               <h1
                 id={TITLE_ID}

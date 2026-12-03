@@ -80,11 +80,7 @@ export default function PostMeta({
       <KindTag>
         {kindLabel(postKind({ type, release, series: seriesId }))}
       </KindTag>
-      {draft && (
-        <span className='mr-2 inline-block rounded-sm border border-dashed border-warning px-1.5 leading-6 text-warning'>
-          draft
-        </span>
-      )}
+      {draft && <KindTag>draft</KindTag>}
       {facts.map(({ key, node }, i) => (
         <Fragment key={key}>
           {i > 0 && (

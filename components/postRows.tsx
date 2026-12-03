@@ -14,7 +14,7 @@ function PostRow({ post, inSeries }: { post: Post; inSeries: boolean }) {
   return (
     <Link
       href={postPath(post.slug)}
-      className='block py-4 [&_h3]:transition-colors [&_h3]:duration-200 [&_h3]:ease-out hover:[&_h3]:text-primary'
+      className='block py-3 [&_h3]:transition-colors [&_h3]:duration-200 [&_h3]:ease-out hover:[&_h3]:text-primary'
     >
       <TitleLine
         title={
@@ -35,7 +35,7 @@ function PostRow({ post, inSeries }: { post: Post; inSeries: boolean }) {
 }
 
 /**
- * Posts as rows: a kind tag before the title, the date at the right and the
+ * Posts as ruled rows: the kind before the title, the date at the right and the
  * summary under it.
  */
 export default function PostRows({
@@ -49,11 +49,10 @@ export default function PostRows({
     return <p className='text-muted-foreground'>Nothing here yet.</p>;
   }
 
-  const row = 'border-b border-dashed border-border last:border-0';
   return (
     <ul>
       {posts.map(post => (
-        <li key={post.slug} className={row}>
+        <li key={post.slug} className='border-t border-border'>
           <PostRow post={post} inSeries={inSeries} />
         </li>
       ))}

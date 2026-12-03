@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { SectionLabel } from '@/components/pipeline';
 import { formatPostDate } from '@/utils/blog/kind';
 import type { PostVersionSummary } from '@/utils/blog/types';
-import Reveal from './Reveal';
 
 // Both views borrow from git: versions are commits on one branch, `main` is
 // the current version and `HEAD` is the one on screen. A version written for
@@ -138,7 +137,7 @@ export function VersionHistory({ versions, viewing }: VersionsProps) {
 
   return (
     <section id='history' className='mt-16 scroll-mt-28'>
-      <Reveal>
+      <div>
         <SectionLabel count={versions.length} className='mb-2'>
           history
         </SectionLabel>
@@ -231,7 +230,7 @@ export function VersionHistory({ versions, viewing }: VersionsProps) {
             },
           )}
         </ol>
-      </Reveal>
+      </div>
     </section>
   );
 }

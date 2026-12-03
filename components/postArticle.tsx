@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { CommitRail } from '@/components/backToTop';
 import { CommandLine } from '@/components/pipeline';
 import PostCover from '@/components/postCover';
@@ -7,8 +7,6 @@ import PostMeta from '@/components/postMeta';
 import { mutedLink } from '@/components/postRows';
 import type { Post } from '@/utils/blog';
 import { blogPath } from '@/utils/blog/paths';
-
-const step = (index: number) => ({ '--stagger': index }) as CSSProperties;
 
 /** The back-to-top rail returns focus here, so the title is read first. */
 const TITLE_ID = 'post-title';
@@ -40,16 +38,12 @@ export default function PostArticle({
     <article className='min-h-svh pt-10 md:pt-16 pb-24'>
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
         <div className='max-w-3xl'>
-          <Link
-            href={blogPath}
-            className={`${mutedLink} animate-enter mb-6 inline-block`}
-            style={step(0)}
-          >
+          <Link href={blogPath} className={`${mutedLink} mb-6 inline-block`}>
             <span aria-hidden>← </span>all posts
           </Link>
 
           <header className='mb-10'>
-            <div className='animate-enter' style={step(1)}>
+            <div>
               <CommandLine className='mb-3'>
                 {oldVersion
                   ? `$ git show v${oldVersion}:${file}`
@@ -65,22 +59,15 @@ export default function PostArticle({
               </h1>
             </div>
             {post.type === 'post' && (
-              <p
-                className='animate-enter mt-5 text-lg md:text-xl leading-relaxed text-muted-foreground text-pretty'
-                style={step(2)}
-              >
+              <p className='mt-5 text-lg md:text-xl leading-relaxed text-muted-foreground text-pretty'>
                 {post.summary}
               </p>
             )}
-            {versions && (
-              <div className='animate-enter mt-6' style={step(2)}>
-                {versions}
-              </div>
-            )}
+            {versions && <div className='mt-6'>{versions}</div>}
           </header>
 
           {post.cover && (
-            <div className='animate-enter mb-10' style={step(3)}>
+            <div className='mb-10'>
               <PostCover
                 cover={post.cover}
                 sizes='(max-width: 768px) 100vw, 768px'
@@ -89,7 +76,7 @@ export default function PostArticle({
             </div>
           )}
 
-          <div className='animate-enter' style={step(3)}>
+          <div>
             <Content />
           </div>
 

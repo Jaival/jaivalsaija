@@ -1,7 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import type { CSSProperties } from 'react';
 import {
   BareUrl,
   CommandLine,
@@ -43,8 +42,6 @@ export async function generateMetadata({
     alternates: { canonical: seriesPath(id) },
   };
 }
-
-const step = (index: number) => ({ '--stagger': index }) as CSSProperties;
 
 export default async function SeriesPage({ params }: SeriesPageProps) {
   const { series: id } = await params;
@@ -96,22 +93,18 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
   return (
     <section className='min-h-svh pt-10 md:pt-16 pb-20'>
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
-        <Link
-          href={blogPath}
-          className={`${mutedLink} animate-enter mb-6 inline-block`}
-          style={step(0)}
-        >
+        <Link href={blogPath} className={`${mutedLink} mb-6 inline-block`}>
           <span aria-hidden>← </span>all posts
         </Link>
 
-        <div className='animate-enter' style={step(1)}>
+        <div>
           <CommandLine className='mb-1'>$ ls ~/blog/series/{id}</CommandLine>
           <SectionLabel as='h1' className='lowercase'>
             {title}
           </SectionLabel>
         </div>
 
-        <div className='animate-enter' style={step(2)}>
+        <div>
           <p className='text-lg md:text-xl text-foreground leading-relaxed text-pretty'>
             {description}
           </p>
@@ -121,13 +114,13 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
         </div>
 
         <section className='mt-12'>
-          <div className='animate-enter' style={step(3)}>
+          <div>
             <SectionLabel count={parts.length} className='mb-1'>
               parts
             </SectionLabel>
           </div>
           {/* Newest part first, like the blog; parts keep their numbers. */}
-          <PostRows posts={parts.toReversed()} inSeries firstStep={4} />
+          <PostRows posts={parts.toReversed()} inSeries />
         </section>
       </div>
     </section>

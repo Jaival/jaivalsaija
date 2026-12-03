@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 import { SectionLabel } from '@/components/pipeline';
 import { getBlog } from '@/utils/blog';
 import userData from '@/utils/data';
@@ -32,12 +31,8 @@ export default async function PipelineCards() {
     <section className='mt-12'>
       <SectionLabel>pipelines</SectionLabel>
       <ul className='grid gap-3 sm:grid-cols-3'>
-        {projects.map((project, i) => (
-          <li
-            key={project.title}
-            className='animate-enter'
-            style={{ '--stagger': 6 + i } as CSSProperties}
-          >
+        {projects.map(project => (
+          <li key={project.title}>
             <a
               href={project.githubUrl ?? '/projects'}
               target={project.githubUrl ? '_blank' : undefined}

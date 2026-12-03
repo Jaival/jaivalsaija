@@ -3,7 +3,6 @@ import { KindTag, SectionLabel } from '@/components/pipeline';
 import { getBlog } from '@/utils/blog';
 import { formatPostDate, kindLabel, postKind } from '@/utils/blog/kind';
 import { blogPath, postPath } from '@/utils/blog/paths';
-import Reveal from './Reveal';
 
 const SHOWN = 4;
 
@@ -31,8 +30,7 @@ export default async function RecentPosts() {
       <SectionLabel>git log</SectionLabel>
       <ul>
         {posts.map(post => (
-          <Reveal
-            as='li'
+          <li
             key={post.slug}
             className='border-b border-dashed border-border last:border-0'
           >
@@ -51,17 +49,17 @@ export default async function RecentPosts() {
                 {post.title}
               </h3>
             </Link>
-          </Reveal>
+          </li>
         ))}
       </ul>
-      <Reveal>
+      <div>
         <Link
           href={blogPath}
           className='mt-3 inline-block font-mono text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary'
         >
           all posts <span aria-hidden>→</span>
         </Link>
-      </Reveal>
+      </div>
     </section>
   );
 }

@@ -1,6 +1,5 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 import { CommandLine, SectionLabel } from '@/components/pipeline';
 import MissingPath from '@/components/missingPath';
 
@@ -12,10 +11,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <section className='min-h-[70svh] pt-10 md:pt-16 pb-20'>
-      <div
-        className='animate-enter max-w-4xl mx-auto px-4 md:px-8'
-        style={{ '--stagger': 1 } as CSSProperties}
-      >
+      <div className='max-w-4xl mx-auto px-4 md:px-8'>
         <CommandLine className='mb-1'>
           $ cd <MissingPath />
         </CommandLine>

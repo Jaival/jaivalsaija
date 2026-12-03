@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import ContactForm from '@/components/contactForm';
 import { CommandLine, Rows, SectionLabel } from '@/components/pipeline';
 import userData from '@/utils/data';
@@ -6,9 +5,6 @@ import { siteUrl } from '@/utils/site';
 
 // /contactme: the ways to reach me as rows, the CV, and the form. The form is
 // the only client part; everything else renders on the server.
-
-/** Entrance stagger step, in `.animate-enter` units. */
-const step = (index: number) => ({ '--stagger': index }) as CSSProperties;
 
 const linkStyle =
   'underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary';
@@ -27,21 +23,18 @@ export default function ContactMe() {
   return (
     <section className='min-h-svh pt-10 md:pt-16 pb-20'>
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
-        <div className='animate-enter' style={step(1)}>
+        <div>
           <CommandLine className='mb-1'>$ ping jaival</CommandLine>
           <SectionLabel as='h1'>contact</SectionLabel>
         </div>
 
-        <p
-          className='animate-enter text-lg md:text-xl text-foreground leading-relaxed'
-          style={step(2)}
-        >
+        <p className='text-lg md:text-xl text-foreground leading-relaxed'>
           Mail reaches me fastest and I do answer, usually within a day.
           LinkedIn works too if that&apos;s easier for you.
         </p>
 
         <div className='mt-10 grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:gap-10'>
-          <div className='animate-enter' style={step(3)}>
+          <div>
             <Rows
               labelWidth='6rem'
               rows={[
@@ -108,7 +101,7 @@ export default function ContactMe() {
             </a>
           </div>
 
-          <div className='animate-enter' style={step(4)}>
+          <div>
             <ContactForm />
           </div>
         </div>

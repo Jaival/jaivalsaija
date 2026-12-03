@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import type { CSSProperties, ReactNode } from 'react';
-import Reveal from '@/components/Reveal';
+import type { ReactNode } from 'react';
 import { CommandLine, SectionLabel, TitleLine } from '@/components/pipeline';
 import CvEntry from '@/components/cvEntry';
 import SkillRows from '@/components/skillRows';
@@ -35,10 +34,7 @@ export default function CvPage() {
     <section className='min-h-svh pt-10 md:pt-16 pb-20'>
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
         {/* Above the fold: CSS entrance, visible before hydration. */}
-        <header
-          className='animate-enter flex flex-col-reverse gap-6 sm:flex-row sm:items-start sm:justify-between'
-          style={{ '--stagger': 1 } as CSSProperties}
-        >
+        <header className='flex flex-col-reverse gap-6 sm:flex-row sm:items-start sm:justify-between'>
           <div className='min-w-0'>
             <h1 className='text-4xl md:text-5xl font-bold tracking-tight text-foreground'>
               {cv.name}
@@ -88,10 +84,7 @@ export default function CvPage() {
           />
         </header>
 
-        <div
-          className='animate-enter mt-6 flex flex-col gap-3 sm:flex-row'
-          style={{ '--stagger': 2 } as CSSProperties}
-        >
+        <div className='mt-6 flex flex-col gap-3 sm:flex-row'>
           <CvDownload />
           <Link
             href='/contactme'
@@ -102,23 +95,23 @@ export default function CvPage() {
         </div>
 
         <Section title='profile'>
-          <Reveal>
+          <div>
             <p className='text-foreground leading-relaxed'>{cv.profile}</p>
-          </Reveal>
+          </div>
         </Section>
 
         <Section title='skills'>
-          <Reveal>
+          <div>
             <SkillRows />
-          </Reveal>
+          </div>
         </Section>
 
         <Section title='education'>
           <div className='space-y-5'>
             {cv.education.map(entry => (
-              <Reveal key={entry.title}>
+              <div key={entry.title}>
                 <CvEntry entry={entry} />
-              </Reveal>
+              </div>
             ))}
           </div>
         </Section>
@@ -126,9 +119,9 @@ export default function CvPage() {
         <Section title='experience'>
           <div className='space-y-5'>
             {cv.experience.map(entry => (
-              <Reveal key={entry.title + entry.dates}>
+              <div key={entry.title + entry.dates}>
                 <CvEntry entry={entry} />
-              </Reveal>
+              </div>
             ))}
           </div>
         </Section>
@@ -136,7 +129,7 @@ export default function CvPage() {
         <Section title='projects'>
           <div className='space-y-6'>
             {cv.projects.map(project => (
-              <Reveal key={project.name}>
+              <div key={project.name}>
                 <article>
                   <TitleLine
                     title={project.name}
@@ -155,9 +148,9 @@ export default function CvPage() {
                     {project.text}
                   </p>
                 </article>
-              </Reveal>
+              </div>
             ))}
-            <Reveal>
+            <div>
               <p className='text-foreground leading-relaxed'>
                 {cv.moreProjects.text} ·{' '}
                 <a
@@ -169,18 +162,18 @@ export default function CvPage() {
                   {cv.moreProjects.link.label}
                 </a>
               </p>
-            </Reveal>
+            </div>
           </div>
         </Section>
 
         <Section title='certifications'>
-          <Reveal>
+          <div>
             <ul className={`${bullets} text-foreground`}>
               {cv.certifications.map(item => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-          </Reveal>
+          </div>
         </Section>
       </div>
     </section>

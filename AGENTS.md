@@ -34,8 +34,10 @@ Jaival Saija's personal site. Edit outside the block above; `next dev` owns it.
 
 ## Motion
 
-- Above-the-fold entrances use the CSS `animate-enter` utility, so they show before hydration.
-- Below the fold, wrap each item in one `<Reveal>`; never nest it inside a staggering parent.
+- No entrance animations. The one exception is the home headline: the CSS `animate-enter`
+  utility (400 ms fade, 6 px, none under reduced motion). Content is never hidden waiting for JS
+  or scroll.
+- framer-motion is for interaction only (nav underline, mobile menu, back-to-top).
 - Easing and duration tokens live in `utils/animations.ts` and mirror CSS variables in
   `app/globals.css`; change both together.
 - One owner per CSS property: a hover `transform` is CSS or framer-motion, never both.

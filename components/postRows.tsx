@@ -1,13 +1,8 @@
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 import { KindTag, TitleLine } from '@/components/pipeline';
-import Reveal from '@/components/Reveal';
 import type { Post } from '@/utils/blog';
 import { formatPostDate, kindLabel, postKind } from '@/utils/blog/kind';
 import { postPath } from '@/utils/blog/paths';
-
-/** Rows painted at load get the CSS entrance; the rest reveal on scroll. */
-const aboveFold = 2;
 
 /** A muted mono link, like "all posts →" on home. */
 export const mutedLink =
@@ -41,17 +36,14 @@ function PostRow({ post, inSeries }: { post: Post; inSeries: boolean }) {
 
 /**
  * Posts as rows: a kind tag before the title, the date at the right and the
- * summary under it. The first rows are above the fold and use the CSS
- * entrance from `firstStep` on; the rest get one `<Reveal>` each.
+ * summary under it.
  */
 export default function PostRows({
   posts,
   inSeries = false,
-  firstStep,
 }: {
   posts: Post[];
   inSeries?: boolean;
-  firstStep: number;
 }) {
   if (posts.length === 0) {
     return <p className='text-muted-foreground'>Nothing here yet.</p>;
@@ -60,22 +52,11 @@ export default function PostRows({
   const row = 'border-b border-dashed border-border last:border-0';
   return (
     <ul>
-      {posts.map((post, i) =>
-        i < aboveFold ? (
-          // Painted before hydration; a Reveal here would ship at opacity 0.
-          <li
-            key={post.slug}
-            className={`animate-enter ${row}`}
-            style={{ '--stagger': firstStep + i } as CSSProperties}
-          >
-            <PostRow post={post} inSeries={inSeries} />
-          </li>
-        ) : (
-          <Reveal as='li' key={post.slug} className={row}>
-            <PostRow post={post} inSeries={inSeries} />
-          </Reveal>
-        ),
-      )}
+      {posts.map(post => (
+        <li key={post.slug} className={row}>
+          <PostRow post={post} inSeries={inSeries} />
+        </li>
+      ))}
     </ul>
   );
 }

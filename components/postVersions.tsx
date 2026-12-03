@@ -9,20 +9,17 @@ import type { PostVersionSummary } from '@/utils/blog/types';
 // `git log --decorate` prints it), linked to its release post. One accent:
 // an older version being read is marked in words, not in another colour.
 
-/** A ref beside a version, bordered like a git ref label. */
-const refTag =
-  'inline-block rounded-sm border px-1.5 font-mono text-sm leading-6 font-medium';
-const mainTag = `${refTag} border-primary/45 text-primary`;
-const headTag = `${refTag} border-primary/45 text-primary`;
+/** A ref beside a version: plain mono text, like a blog row's kind. Refs
+ * (`main`, `HEAD`) are in the accent; a release tag is muted. */
+const refTag = 'font-mono text-sm leading-6';
+const refName = `${refTag} text-primary`;
 
 const textLink =
   'text-primary underline decoration-primary/40 underline-offset-4 transition-colors duration-200 ease-out hover:decoration-primary';
 
 function ReleaseTag({ release }: { release: string }) {
   return (
-    <span className={`${refTag} border-border text-muted-foreground`}>
-      tag: v{release}
-    </span>
+    <span className={`${refTag} text-muted-foreground`}>tag: v{release}</span>
   );
 }
 
@@ -92,7 +89,7 @@ export function VersionGraph({ versions, viewing }: VersionsProps) {
           );
         })}
       </ol>
-      <span className={mainTag}>main</span>
+      <span className={refName}>main</span>
       {here.release && <ReleaseTag release={here.release} />}
       {isOld ? (
         <span>
@@ -176,7 +173,7 @@ export function VersionHistory({ versions, viewing }: VersionsProps) {
                       />
                     </span>
                     <span className='min-w-0'>
-                      <span className='flex flex-wrap items-center gap-1.5'>
+                      <span className='flex flex-wrap items-center gap-x-2'>
                         {isHere ? (
                           <span className='font-mono text-sm leading-6 text-foreground'>
                             v{version}
@@ -192,8 +189,8 @@ export function VersionHistory({ versions, viewing }: VersionsProps) {
                             v{version}
                           </Link>
                         )}
-                        {isCurrent && <span className={mainTag}>main</span>}
-                        {isHere && <span className={headTag}>HEAD</span>}
+                        {isCurrent && <span className={refName}>main</span>}
+                        {isHere && <span className={refName}>HEAD</span>}
                         {release && <ReleaseTag release={release} />}
                       </span>
                       {changes && (

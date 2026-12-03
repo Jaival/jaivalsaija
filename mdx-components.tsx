@@ -99,7 +99,7 @@ const components = {
   li: props => <li className='pl-1' {...props} />,
   blockquote: props => (
     <blockquote
-      className='my-6 border-l-2 border-highlight pl-5 italic text-foreground [&>p]:text-foreground'
+      className='my-6 border-l-2 border-primary pl-5 italic text-foreground [&>p]:text-foreground'
       {...props}
     />
   ),

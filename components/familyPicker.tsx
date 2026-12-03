@@ -1,7 +1,12 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
-import { currentFamily, families, setFamily } from '@/utils/theme';
+import { useEffect, useSyncExternalStore } from 'react';
+import {
+  currentFamily,
+  families,
+  setFamily,
+  syncThemeColor,
+} from '@/utils/theme';
 
 // The family lives on <html> (data-family), set before paint by the script in
 // app/layout.tsx. Watching the attribute keeps this row in step with it.
@@ -18,6 +23,17 @@ function subscribe(onChange: () => void) {
 export default function FamilyPicker() {
   // null on the server: no button is marked until the client knows the family.
   const active = useSyncExternalStore(subscribe, currentFamily, () => null);
+
+  // Some routes (blog posts) add a second pair of Amber theme-color tags
+  // after hydration and on client navigations, behind the ones the head
+  // script fixed. Browsers use the first match, but keep every tag on the
+  // current family. syncThemeColor only edits attributes, so no loop.
+  useEffect(() => {
+    syncThemeColor();
+    const observer = new MutationObserver(() => syncThemeColor());
+    observer.observe(document.head, { childList: true });
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div

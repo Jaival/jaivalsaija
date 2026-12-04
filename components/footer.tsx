@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import userData from 'utils/data';
 import FamilyPicker from '@/components/familyPicker';
 import { formatPostDate } from '@/utils/blog/kind';
@@ -65,6 +66,13 @@ export default function Footer() {
             {dot}
             <span className='sr-only'>{' on '}</span>
             {formatPostDate(buildDay)}
+            {dot}
+            <Link
+              href='/site'
+              className='py-0.5 underline decoration-transparent underline-offset-4 transition-[color,text-decoration-color] duration-200 ease-out hover:text-primary hover:decoration-primary'
+            >
+              how it ships
+            </Link>
           </p>
         )}
       </div>

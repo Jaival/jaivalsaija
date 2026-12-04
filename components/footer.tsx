@@ -1,5 +1,6 @@
 import userData from 'utils/data';
 import FamilyPicker from '@/components/familyPicker';
+import { formatPostDate } from '@/utils/blog/kind';
 
 // Contact routes on every page, so the CV is never more than one click away.
 // LinkedIn and GitHub first: they're what recruiters check.
@@ -13,7 +14,17 @@ const footerLinks = [
 
 const dot = <span aria-hidden>·</span>;
 
-/** Mono lines, `·` separated, under a rule: contact, then the colour family. */
+// The commit this deploy was built from. Vercel sets these; a local build
+// has no row.
+const { VERCEL_GIT_COMMIT_SHA: sha, VERCEL_GIT_REPO_OWNER: owner } =
+  process.env;
+const repo = process.env.VERCEL_GIT_REPO_SLUG;
+const buildDay = process.env.BUILD_DAY;
+
+/**
+ * Mono lines, `·` separated, under a rule: contact, the colour family, then
+ * the commit and day of the build.
+ */
 export default function Footer() {
   return (
     <footer className='border-t border-border'>
@@ -39,6 +50,23 @@ export default function Footer() {
           </ul>
         </nav>
         <FamilyPicker />
+        {sha && owner && repo && buildDay && (
+          <p className='flex flex-wrap items-center gap-x-3 font-mono text-sm text-muted-foreground'>
+            <span aria-hidden>~/.build</span>
+            <span className='sr-only'>{'Built from commit '}</span>
+            <a
+              href={`https://github.com/${owner}/${repo}/commit/${sha}`}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='py-0.5 underline decoration-transparent underline-offset-4 transition-[color,text-decoration-color] duration-200 ease-out hover:text-primary hover:decoration-primary'
+            >
+              {sha.slice(0, 7)}
+            </a>
+            {dot}
+            <span className='sr-only'>{' on '}</span>
+            {formatPostDate(buildDay)}
+          </p>
+        )}
       </div>
     </footer>
   );

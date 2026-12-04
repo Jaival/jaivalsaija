@@ -25,10 +25,10 @@ export interface Project {
    */
   ships?: string;
   /**
-   * The badge on a home card, set by hand (unless releaseSeries is set):
-   * 'ok' for a green check (CI passing, a release out), 'wip' for work
-   * still in progress. Check the repo's last CI run or release before
-   * changing it.
+   * The badge on a home card when there is no release and no CI to show:
+   * a release (releaseSeries) wins, then the live CI result on main (see
+   * utils/github.ts). Set by hand: 'ok' for a green check, 'wip' for work
+   * still in progress. Never 'ci passing' by hand: that comes from GitHub.
    */
   status?: { label: string; state: 'ok' | 'wip' };
   /**
@@ -99,7 +99,6 @@ const userData: UserData = {
       githubUrl: 'https://github.com/Jaival/mdgloss',
       ships:
         'CI checks the frontend (lint, types, tests) and the Rust side (fmt, clippy, tests). A version tag builds macOS and Windows binaries into a draft GitHub release.',
-      status: { label: 'ci passing', state: 'ok' },
     },
     {
       title: 'jobhunt-agent',

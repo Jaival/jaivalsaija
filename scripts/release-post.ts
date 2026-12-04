@@ -1,8 +1,8 @@
 // Scaffolds the blog changes for a jobhunt-agent release, the part that
 // doesn't need writing: freeze the setup guide as its next history version,
 // tag the guide with the release and create the release post with its
-// metadata. Every line a person (or Claude) must write is marked TODO, and
-// `--check` fails while any is left.
+// metadata. Every line a person (or Claude) must write is marked TODO(release-post),
+// and `--check` fails while one is left. A plain TODO is prose: the guide says it.
 //
 //   bun scripts/release-post.ts 2.0.0 2026-11-24
 //   bun scripts/release-post.ts --check 2.0.0
@@ -12,7 +12,7 @@ import path from 'node:path';
 const SERIES = 'jobhunt-agent';
 const GUIDE = 'jobhunt-agent-setup';
 const CONTENT = path.join(import.meta.dir, '..', 'content');
-export const TODO = 'TODO';
+export const TODO = 'TODO(release-post)';
 
 /** '2.0.0' -> 'jobhunt-agent-v2-0-0', the slug of the release post. */
 export const postSlug = (version: string) =>

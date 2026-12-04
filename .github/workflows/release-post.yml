@@ -86,7 +86,7 @@ jobs:
 
             `scripts/release-post.ts` already froze the setup guide as the next file in
             `content/history/jobhunt-agent-setup/` and tagged `content/posts/jobhunt-agent-setup.mdx`
-            with this release. Fill in every TODO it left. Change only `content/`.
+            with this release. Replace every `TODO(release-post)` marker it left. Change only `content/`.
 
             1. Release post `content/posts/${{ steps.release.outputs.slug }}.mdx`: write the `title` after the colon, the `summary`
                and the body. Read the earlier release posts in `content/posts/jobhunt-agent-v*.mdx`

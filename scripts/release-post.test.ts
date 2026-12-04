@@ -24,7 +24,7 @@ describe('release post scaffold', () => {
     const tagged = tagGuide(guide, '2.0.0', '2026-11-24');
     expect(tagged).toContain("  updated: '2026-11-24',\n");
     expect(tagged).toContain("  release: '2.0.0',\n");
-    expect(tagged).toContain("  changes: 'v2.0.0: TODO',\n");
+    expect(tagged).toContain("  changes: 'v2.0.0: TODO(release-post)',\n");
     expect(tagged).toContain("  summary: 'A routine.',\n");
     expect(tagged).toContain('the current release, v1.1.0.');
   });

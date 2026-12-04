@@ -112,12 +112,12 @@ const components = {
   code: Code,
   pre: props => (
     <pre
-      className='my-6 overflow-x-auto rounded-xl border border-border bg-muted/60 py-4 text-sm leading-relaxed'
+      className='my-6 overflow-x-auto rounded-md border border-border bg-muted/60 py-4 text-sm leading-relaxed'
       {...props}
     />
   ),
   table: props => (
-    <div className='my-6 overflow-x-auto rounded-xl border border-border'>
+    <div className='my-6 overflow-x-auto rounded-md border border-border'>
       <table className='w-full text-left text-sm' {...props} />
     </div>
   ),

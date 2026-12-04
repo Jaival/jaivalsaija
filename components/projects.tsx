@@ -1,3 +1,5 @@
+import { mutedLink } from '@/utils/buttons';
+import Chevron from '@/components/chevron';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -12,9 +14,6 @@ import userData, { type Project } from '@/utils/data';
 // and dates on the title line, the repo link, what it does and, in a second
 // muted paragraph, how it ships; a project with an image gets a small
 // thumbnail at the right.
-
-const linkStyle =
-  'font-mono text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary';
 
 function ProjectRow({ project }: { project: Project }) {
   const {
@@ -39,7 +38,7 @@ function ProjectRow({ project }: { project: Project }) {
               href={githubUrl}
               target='_blank'
               rel='noopener noreferrer'
-              className={linkStyle}
+              className={mutedLink}
             >
               <BareUrl url={githubUrl} />
             </a>
@@ -57,7 +56,7 @@ function ProjectRow({ project }: { project: Project }) {
                 target: '_blank',
                 rel: 'noopener noreferrer',
               })}
-              className={`${linkStyle} lowercase`}
+              className={`${mutedLink} lowercase`}
               aria-label={`${title}: ${websiteLabel}`}
             >
               {websiteLabel}
@@ -117,9 +116,9 @@ export default function Projects() {
             href={`https://github.com/${githubUsername}`}
             target='_blank'
             rel='noopener noreferrer'
-            className={`${linkStyle} mt-10 inline-block`}
+            className={`${mutedLink} mt-10 inline-block`}
           >
-            more on github.com/{githubUsername} <span aria-hidden>→</span>
+            more on github.com/{githubUsername} <Chevron dir='right' />
           </a>
         </div>
       </div>

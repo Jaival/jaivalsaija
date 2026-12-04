@@ -1,7 +1,8 @@
+import { mutedLink } from '@/utils/buttons';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { Rows, SectionLabel } from '@/components/pipeline';
-import PostRows, { mutedLink } from '@/components/postRows';
+import PostRows from '@/components/postRows';
 import series from '@/content/series';
 import { getBlog, type Post } from '@/utils/blog';
 import { postKind } from '@/utils/blog/kind';

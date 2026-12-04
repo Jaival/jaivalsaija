@@ -1,9 +1,10 @@
+import Chevron from '@/components/chevron';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CommitRail } from '@/components/backToTop';
 import PostCover from '@/components/postCover';
 import PostMeta from '@/components/postMeta';
-import { mutedLink } from '@/components/postRows';
+import { mutedLink } from '@/utils/buttons';
 import type { Post } from '@/utils/blog';
 import { blogPath } from '@/utils/blog/paths';
 
@@ -34,7 +35,7 @@ export default function PostArticle({
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
         <div className='max-w-3xl'>
           <Link href={blogPath} className={`${mutedLink} mb-6 inline-block`}>
-            <span aria-hidden>← </span>all posts
+            <Chevron dir='left' /> all posts
           </Link>
 
           <header className='mb-10'>

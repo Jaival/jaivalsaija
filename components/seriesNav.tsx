@@ -1,6 +1,7 @@
+import Chevron from '@/components/chevron';
 import Link from 'next/link';
 import { SectionLabel } from '@/components/pipeline';
-import { mutedLink } from '@/components/postRows';
+import { mutedLink } from '@/utils/buttons';
 import series, { type SeriesId } from '@/content/series';
 import type { Post } from '@/utils/blog';
 import { postPath, seriesPath } from '@/utils/blog/paths';
@@ -34,7 +35,7 @@ export default function SeriesNav({
             {previous ? (
               <Link href={postPath(previous.slug)} className={partLink}>
                 <span className='font-mono text-sm text-muted-foreground'>
-                  <span aria-hidden>← </span>part {index}
+                  <Chevron dir='left' /> part {index}
                 </span>
                 <span className='font-semibold text-foreground text-balance'>
                   {previous.title}
@@ -49,8 +50,7 @@ export default function SeriesNav({
                 className={`${partLink} sm:text-right`}
               >
                 <span className='font-mono text-sm text-muted-foreground'>
-                  part {index + 2}
-                  <span aria-hidden> →</span>
+                  part {index + 2} <Chevron dir='right' />
                 </span>
                 <span className='font-semibold text-foreground text-balance'>
                   {next.title}
@@ -65,7 +65,7 @@ export default function SeriesNav({
           className={`${mutedLink} mt-3 inline-block`}
         >
           all {parts.length} {parts.length === 1 ? 'part' : 'parts'}{' '}
-          <span aria-hidden>→</span>
+          <Chevron dir='right' />
         </Link>
       </nav>
     </section>

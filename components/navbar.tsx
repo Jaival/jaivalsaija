@@ -12,6 +12,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { durations, easeOut, spring } from '@/utils/animations';
 import { blogPath } from '@/utils/blog/paths';
+import { Cursor } from '@/components/pipeline';
 import { useViewTransitionTheme } from '../hooks/useViewTransitionTheme';
 
 /** Active on the page itself and anything nested under it (/blog/<slug>). */
@@ -27,13 +28,44 @@ const navigationItems = [
   { href: '/contactme', label: 'contact' },
 ];
 
-/** The `jaival@saija:~$` prompt that is the logo. */
-function Prompt() {
-  const punctuation = 'font-normal text-muted-foreground';
+/**
+ * The page's path as a shell would show it, with nav labels in place of the
+ * routes: /aboutme is `~/about`, /blog/x is `~/blog/x`, home is `~`.
+ */
+function promptPath(pathName: string) {
+  const item = navigationItems.find(({ href }) => isActivePath(pathName, href));
+  const path = item
+    ? `/${item.label}${pathName.slice(item.href.length)}`
+    : pathName;
+  return path === '/' ? '~' : `~${path}`;
+}
+
+/**
+ * The `jaival@saija:~/projects$` prompt that is the logo: the path of the
+ * page you are on, then `cd <page>` while a nav link is hovered or focused,
+ * then a block cursor. A long path loses its end to an ellipsis first.
+ */
+function Prompt({ preview }: { preview: string | null }) {
+  const pathName = usePathname();
+  const punctuation = 'shrink-0 font-normal text-muted-foreground';
   return (
-    <span className='font-mono text-base font-bold text-primary'>
-      jaival<span className={punctuation}>@</span>saija
-      <span className={punctuation}>:~$</span>
+    <span className='flex min-w-0 items-baseline font-mono text-base font-bold text-primary'>
+      <span className='shrink-0'>jaival</span>
+      <span className={punctuation}>@</span>
+      <span className='shrink-0'>saija</span>
+      <span className={punctuation}>:</span>
+      <span className='min-w-0 truncate font-normal text-foreground'>
+        {promptPath(pathName)}
+      </span>
+      <span className={punctuation}>$</span>
+      {preview && (
+        <span className='ml-2 shrink-0 font-normal text-muted-foreground'>
+          cd {preview}
+        </span>
+      )}
+      <span className='shrink-0'>
+        <Cursor />
+      </span>
     </span>
   );
 }
@@ -43,14 +75,29 @@ function Prompt() {
  * visit, so anything that moves gets tiring fast. The active underline is the
  * one exception (see DesktopNav).
  */
-function NavLink({ href, label }: { href: string; label: string }) {
+function NavLink({
+  href,
+  label,
+  onPreview,
+}: {
+  href: string;
+  label: string;
+  onPreview: (label: string | null) => void;
+}) {
   const pathName = usePathname();
   const isActive = isActivePath(pathName, href);
+  // No `cd` to the page you are already on.
+  const show = () => onPreview(isActive ? null : label);
+  const hide = () => onPreview(null);
 
   return (
     <Link
       href={href}
       aria-current={isActive ? 'page' : undefined}
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={hide}
       className={`relative py-2 font-mono text-sm transition-colors duration-200 ease-out ${
         isActive ? 'text-primary' : 'text-muted-foreground hover:text-primary'
       }`}
@@ -67,7 +114,11 @@ function NavLink({ href, label }: { href: string; label: string }) {
  * in this sticky bar a navigation that reset the scroll made the line fly in
  * from far below.
  */
-function DesktopNav() {
+function DesktopNav({
+  onPreview,
+}: {
+  onPreview: (label: string | null) => void;
+}) {
   const pathName = usePathname();
   const listRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
@@ -120,7 +171,12 @@ function DesktopNav() {
       className='relative hidden md:flex md:items-center gap-5 lg:gap-6'
     >
       {navigationItems.map(item => (
-        <NavLink key={item.href} href={item.href} label={item.label} />
+        <NavLink
+          key={item.href}
+          href={item.href}
+          label={item.label}
+          onPreview={onPreview}
+        />
       ))}
       <motion.span
         aria-hidden
@@ -239,6 +295,8 @@ function MobileMenuButton({
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // The nav link under the pointer or focus, shown as `cd <label>`.
+  const [preview, setPreview] = useState<string | null>(null);
   const pathName = usePathname();
 
   // Close on route change — the menu must never outlive the page it opened on.
@@ -248,6 +306,8 @@ export default function Navbar() {
   if (renderedPath !== pathName) {
     setRenderedPath(pathName);
     setMobileMenuOpen(false);
+    // The `cd` ran: the path now says where you are.
+    setPreview(null);
   }
 
   // Escape closes it, like every other dismissible overlay.
@@ -270,12 +330,16 @@ export default function Navbar() {
     <div className='sticky top-0 z-50 border-b border-border bg-background'>
       <nav aria-label='Main' className='relative'>
         <div className='flex items-center justify-between gap-4 max-w-4xl px-4 md:px-8 py-3 mx-auto'>
-          <Link href='/' aria-label='Jaival Saija, home' className='rounded-sm'>
-            <Prompt />
+          <Link
+            href='/'
+            aria-label='Jaival Saija, home'
+            className='min-w-0 rounded-sm'
+          >
+            <Prompt preview={preview} />
           </Link>
 
-          <div className='flex items-center gap-6'>
-            <DesktopNav />
+          <div className='flex shrink-0 items-center gap-6'>
+            <DesktopNav onPreview={setPreview} />
 
             <div className='flex items-center gap-3'>
               <ThemeToggle />

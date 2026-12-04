@@ -1,9 +1,15 @@
 'use client';
 
-import { AnimatePresence, motion } from 'framer-motion';
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+} from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { durations, easeOut, spring } from '@/utils/animations';
 import { blogPath } from '@/utils/blog/paths';
 import { useViewTransitionTheme } from '../hooks/useViewTransitionTheme';
@@ -36,7 +42,7 @@ function Prompt() {
 /**
  * Desktop nav link. Hover is colour only — these are hit dozens of times per
  * visit, so anything that moves gets tiring fast. The active underline is the
- * one exception: it slides between items to show where you landed.
+ * one exception (see DesktopNav).
  */
 function NavLink({ href, label }: { href: string; label: string }) {
   const pathName = usePathname();
@@ -51,14 +57,78 @@ function NavLink({ href, label }: { href: string; label: string }) {
       }`}
     >
       {label}
-      {isActive && (
-        <motion.span
-          layoutId='navbar-underline'
-          transition={spring}
-          className='absolute inset-x-0 bottom-1 h-0.5 bg-primary'
-        />
-      )}
     </Link>
+  );
+}
+
+/**
+ * Desktop links plus the active underline, which slides between items to show
+ * where you landed. One element, moved with x / scaleX measured from the
+ * links. Not a shared layoutId: framer measures those in page coordinates, so
+ * in this sticky bar a navigation that reset the scroll made the line fly in
+ * from far below.
+ */
+function DesktopNav() {
+  const pathName = usePathname();
+  const listRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const x = useMotionValue(0);
+  const scaleX = useMotionValue(0);
+  const opacity = useMotionValue(0);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) {
+      return;
+    }
+    // Slide only from one active link to another; otherwise place it.
+    const place = (slide: boolean) => {
+      const active = list.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!active) {
+        opacity.set(0);
+        return;
+      }
+      // Rects, not offsetLeft/Width: those round to whole pixels.
+      const link = active.getBoundingClientRect();
+      const left = link.left - list.getBoundingClientRect().left;
+      if (slide && opacity.get() === 1 && !reduceMotion) {
+        animate(x, left, spring);
+        animate(scaleX, link.width, spring);
+      } else {
+        x.set(left);
+        scaleX.set(link.width);
+      }
+      opacity.set(1);
+    };
+    place(true);
+    // Web fonts and the lg gap change the link widths: follow without sliding.
+    // The first callback fires on observe; skip it so the slide survives.
+    let first = true;
+    const observer = new ResizeObserver(() => {
+      if (first) {
+        first = false;
+        return;
+      }
+      place(false);
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [pathName, reduceMotion, x, scaleX, opacity]);
+
+  return (
+    <div
+      ref={listRef}
+      className='relative hidden md:flex md:items-center gap-5 lg:gap-6'
+    >
+      {navigationItems.map(item => (
+        <NavLink key={item.href} href={item.href} label={item.label} />
+      ))}
+      <motion.span
+        aria-hidden
+        style={{ x, scaleX, opacity }}
+        className='pointer-events-none absolute bottom-1 left-0 h-0.5 w-px origin-left bg-primary'
+      />
+    </div>
   );
 }
 
@@ -101,7 +171,7 @@ const MoonIcon = () => (
 );
 
 const squareButton =
-  'relative size-10 p-2 rounded-md border border-border transition-[background-color,transform] duration-200 ease-out hover:bg-muted active:scale-[0.94]';
+  'relative size-10 p-2 rounded-md border border-border transition-[background-color,scale] duration-[160ms] ease-out hover:bg-muted active:scale-[0.94]';
 
 function ThemeToggle() {
   const { toggleTheme, buttonRef } = useViewTransitionTheme();
@@ -117,10 +187,10 @@ function ThemeToggle() {
       {/* Both icons are in the DOM; the theme class crossfades between
           them. Doing this in CSS means the correct icon is painted on the
           server, with no post-hydration flash. */}
-      <span className='absolute inset-2 block transition-[opacity,transform,filter] duration-200 ease-out opacity-0 scale-75 blur-[3px] dark:opacity-100 dark:scale-100 dark:blur-none'>
+      <span className='absolute inset-2 block transition-[opacity,scale,filter] duration-200 ease-out opacity-0 scale-75 blur-[3px] dark:opacity-100 dark:scale-100 dark:blur-none'>
         <SunIcon />
       </span>
-      <span className='absolute inset-2 block transition-[opacity,transform,filter] duration-200 ease-out opacity-100 scale-100 blur-none dark:opacity-0 dark:scale-75 dark:blur-[3px]'>
+      <span className='absolute inset-2 block transition-[opacity,scale,filter] duration-200 ease-out opacity-100 scale-100 blur-none dark:opacity-0 dark:scale-75 dark:blur-[3px]'>
         <MoonIcon />
       </span>
     </button>
@@ -206,11 +276,7 @@ export default function Navbar() {
           </Link>
 
           <div className='flex items-center gap-6'>
-            <div className='hidden md:flex md:items-center gap-5 lg:gap-6'>
-              {navigationItems.map(item => (
-                <NavLink key={item.href} href={item.href} label={item.label} />
-              ))}
-            </div>
+            <DesktopNav />
 
             <div className='flex items-center gap-3'>
               <ThemeToggle />
@@ -235,7 +301,7 @@ export default function Navbar() {
               exit={{ opacity: 0, scale: 0.96, y: -8 }}
               transition={{ duration: durations.fast, ease: easeOut }}
             >
-              <div className='flex flex-col p-2 bg-background rounded-lg border border-border'>
+              <div className='flex flex-col p-2 bg-background rounded-md border border-border'>
                 {navigationItems.map((item, index) => {
                   const isActive = isActivePath(pathName, item.href);
                   return (
@@ -252,7 +318,7 @@ export default function Navbar() {
                       <Link
                         href={item.href}
                         aria-current={isActive ? 'page' : undefined}
-                        className={`flex py-3 px-3 rounded-md font-mono text-base transition-[color,background-color,transform] duration-200 ease-out active:scale-[0.98] ${
+                        className={`flex py-3 px-3 rounded-md font-mono text-base transition-[color,background-color,scale] duration-200 ease-out active:scale-[0.98] ${
                           isActive
                             ? 'text-primary underline decoration-2 underline-offset-[6px]'
                             : 'text-muted-foreground hover:text-primary hover:bg-muted'

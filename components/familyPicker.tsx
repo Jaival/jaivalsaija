@@ -6,7 +6,37 @@ import {
   families,
   setFamily,
   syncThemeColor,
+  type Family,
 } from '@/utils/theme';
+
+/** Matches --ease-out in app/globals.css. */
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+
+// A family change is rare, so the whole page crossfades. Same checks and
+// WAAPI call as the theme toggle (hooks/useViewTransitionTheme.ts).
+async function switchFamily(family: Family) {
+  const canAnimate =
+    'startViewTransition' in document &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!canAnimate) {
+    setFamily(family);
+    return;
+  }
+  const transition = (
+    document as Document & {
+      startViewTransition: (cb: () => void) => { ready: Promise<void> };
+    }
+  ).startViewTransition(() => setFamily(family));
+  await transition.ready;
+  document.documentElement.animate(
+    { opacity: [0, 1] },
+    {
+      duration: 200,
+      easing: EASE_OUT,
+      pseudoElement: '::view-transition-new(root)',
+    },
+  );
+}
 
 // The family lives on <html> (data-family), set before paint by the script in
 // app/layout.tsx. Watching the attribute keeps this row in step with it.
@@ -48,7 +78,7 @@ export default function FamilyPicker() {
           <button
             type='button'
             aria-pressed={active === family}
-            onClick={() => setFamily(family)}
+            onClick={() => switchFamily(family)}
             className='py-0.5 underline decoration-transparent underline-offset-4 transition-[color,text-decoration-color] duration-200 ease-out hover:text-primary hover:decoration-primary aria-pressed:text-primary'
           >
             {family}

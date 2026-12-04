@@ -1,5 +1,11 @@
 @import 'tailwindcss';
 
+/* Planning docs quote class names; don't generate CSS for them. */
+@source not '../plans';
+@source not '../animation-plans';
+@source not '../advisor-plans';
+@source not '../docs';
+
 @custom-variant dark (&:is(.dark *));
 
 @theme {
@@ -42,6 +48,12 @@
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* The overlay would swallow clicks for the whole transition; let them reach
+   the live page. No element is named, so nothing is skipped by hit-testing. */
+::view-transition {
+  pointer-events: none;
 }
 
 /* Native form controls and scrollbars follow the active theme class */

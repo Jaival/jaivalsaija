@@ -65,7 +65,7 @@ export function CommitRail({
         type='button'
         onClick={toTop}
         aria-label='Back to top'
-        className='grid relative after:absolute after:-inset-0.5 size-5 md:size-6 shrink-0 place-items-center rounded-full border-[1.5px] border-primary bg-background text-primary transition-[background-color,color,scale] duration-200 ease-out hover:bg-primary hover:text-primary-foreground active:scale-90'
+        className='grid relative after:absolute after:-inset-0.5 size-5 md:size-6 shrink-0 place-items-center rounded-full border-[1.5px] border-primary bg-background text-primary transition-[background-color,color,scale] duration-[160ms] ease-out hover:bg-primary hover:text-primary-foreground active:scale-[0.95]'
       >
         <ArrowUp aria-hidden strokeWidth={2.5} className='size-3' />
       </button>

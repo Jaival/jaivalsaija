@@ -130,7 +130,11 @@ export function VersionHistory({ versions, viewing }: VersionsProps) {
   return (
     <section id='history' className='mt-16 scroll-mt-28'>
       <div>
-        <SectionLabel count={versions.length} className='mb-2'>
+        <SectionLabel
+          command='git log --oneline'
+          count={versions.length}
+          className='mb-2'
+        >
           history
         </SectionLabel>
         {isOld && (

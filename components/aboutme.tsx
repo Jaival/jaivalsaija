@@ -23,7 +23,7 @@ export default function AboutMe() {
         </p>
 
         <section className='mt-12'>
-          <SectionLabel>story</SectionLabel>
+          <SectionLabel command='cat story.md'>story</SectionLabel>
           <div className='space-y-4'>
             {about.description.map(paragraph => (
               <p key={paragraph} className='text-foreground leading-relaxed'>

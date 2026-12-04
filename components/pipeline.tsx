@@ -21,11 +21,17 @@ export function Cursor() {
  */
 export function SectionLabel({
   as: Heading = 'h2',
+  command,
   count,
   children,
   className = '',
 }: {
   as?: 'h1' | 'h2';
+  /**
+   * The shell command that would print this section, shown as `$ command`
+   * in place of the label. Screen readers still get the plain label.
+   */
+  command?: string;
   /** Muted number after the label, e.g. how many projects follow. */
   count?: number;
   children: ReactNode;
@@ -36,10 +42,19 @@ export function SectionLabel({
   const style =
     Heading === 'h1'
       ? 'mb-6 text-3xl md:text-4xl font-semibold tracking-tight text-balance text-foreground'
-      : 'mb-3 font-mono text-sm font-medium tracking-wide lowercase text-muted-foreground';
+      : 'mb-3 font-mono text-sm font-medium tracking-wide lowercase text-muted-foreground break-words';
   return (
     <Heading className={`${style} ${className}`}>
-      {children}
+      {command ? (
+        <>
+          <span aria-hidden>
+            <span className='text-primary'>$</span> {command}
+          </span>
+          <span className='sr-only'>{children}</span>
+        </>
+      ) : (
+        children
+      )}
       {/* The space keeps the accessible name "Projects 7", not "Projects7". */}
       {count !== undefined && ' '}
       {count !== undefined && (

@@ -57,7 +57,7 @@ export default function Hero() {
 
       {/* Plain text in the HTML: ATS and screen readers get it as it is. */}
       <section className='mt-14'>
-        <SectionLabel>status</SectionLabel>
+        <SectionLabel command='cat status'>status</SectionLabel>
         <Rows labelWidth='8rem' rows={userData.availability.facts} />
       </section>
     </>

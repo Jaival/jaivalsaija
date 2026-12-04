@@ -14,7 +14,7 @@ const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
 // A family change is rare, so the whole page crossfades. Same checks and
 // WAAPI call as the theme toggle (hooks/useViewTransitionTheme.ts).
-async function switchFamily(family: Family) {
+export async function switchFamily(family: Family) {
   const canAnimate =
     'startViewTransition' in document &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches;

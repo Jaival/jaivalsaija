@@ -3,6 +3,7 @@ import ContactForm from '@/components/contactForm';
 import { Rows, SectionLabel } from '@/components/pipeline';
 import { mutedLink } from '@/utils/buttons';
 import userData from '@/utils/data';
+import { cv } from '@/utils/cv';
 import { siteUrl } from '@/utils/site';
 
 // /contactme: the ways to reach me as rows, the CV, and the form. The form is
@@ -73,7 +74,7 @@ export default function ContactMe() {
                 },
                 {
                   label: 'location',
-                  value: `${address}, open to relocating`,
+                  value: `${address} · ${cv.status.relocation}`,
                 },
               ]}
             />

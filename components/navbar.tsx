@@ -22,7 +22,6 @@ const isActivePath = (pathName: string, href: string) =>
 const navigationItems = [
   { href: '/aboutme', label: 'about' },
   { href: '/projects', label: 'projects' },
-  { href: '/experience', label: 'experience' },
   { href: '/cv', label: 'cv' },
   { href: blogPath, label: 'blog' },
   { href: '/contactme', label: 'contact' },

@@ -49,6 +49,13 @@ const nextConfig = {
         destination: 'https://www.jaivalsaija.dev/:path*',
         permanent: true,
       },
+      // /experience was the CV's jobs and education again; /cv has them.
+      // Old links (LinkedIn, applications) land on that section.
+      {
+        source: '/experience',
+        destination: '/cv#experience',
+        permanent: true,
+      },
     ];
   },
 

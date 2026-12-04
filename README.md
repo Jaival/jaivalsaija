@@ -40,7 +40,7 @@ If you have five minutes, these show the most:
 - **Experience**: 10 months as a Junior DevOps Engineer at Maven Infosoft, running AWS for a .NET
   CMS across dev, stage and production. 50+ incidents resolved in the first six months, GitHub
   Actions deploy pipelines for 2 of the 3 products. The details are on the
-  [experience page](https://www.jaivalsaija.dev/experience).
+  [CV page](https://www.jaivalsaija.dev/cv).
 
 Seven selected projects, with how each one is built, tested and released, are on the
 [projects page](https://www.jaivalsaija.dev/projects).
@@ -94,10 +94,11 @@ bun run build
 ### Layout
 
 ```text
-app/             routes: home, about, experience, projects, blog, contact, RSS, sitemap
+app/             routes: home, about, projects, cv, blog, contact, RSS, sitemap
 components/      page sections and shadcn/Radix UI primitives
 content/posts/   blog posts as MDX
-utils/data.ts    all site copy: projects, experience, skills, links
+utils/data.ts    site copy: projects, about, links
+utils/cv.ts      the CV: jobs, education, skills, availability
 public/          CV, headshot, project images
 plans/           design notes and the roadmap behind the site
 ```

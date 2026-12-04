@@ -1,19 +1,12 @@
 import { RuledRow, TitleLine } from '@/components/pipeline';
 import type { CvEntry as Entry } from '@/utils/cv';
 
-// One job, gap or degree from utils/cv.ts, as /cv and /experience show it.
+// One job, gap or degree from utils/cv.ts, as /cv shows it.
 
-type Heading = 'h2' | 'h3';
-
-function EntryBody({ entry, as }: { entry: Entry; as: Heading }) {
+function EntryBody({ entry }: { entry: Entry }) {
   return (
     <>
-      <TitleLine
-        as={as}
-        title={entry.title}
-        org={entry.org}
-        dates={entry.dates}
-      />
+      <TitleLine title={entry.title} org={entry.org} dates={entry.dates} />
       {entry.context && (
         <p className='mt-1 italic text-muted-foreground leading-relaxed'>
           {entry.context}
@@ -33,21 +26,11 @@ function EntryBody({ entry, as }: { entry: Entry; as: Heading }) {
   );
 }
 
-/**
- * Every entry sits under a thin rule. The title is
- * an h3 under a section label (/cv); /experience lists jobs straight under its
- * h1, so it passes `as='h2'`.
- */
-export default function CvEntry({
-  entry,
-  as = 'h3',
-}: {
-  entry: Entry;
-  as?: Heading;
-}) {
+/** Every entry sits under a thin rule, its title an h3 under a section label. */
+export default function CvEntry({ entry }: { entry: Entry }) {
   return (
     <RuledRow>
-      <EntryBody entry={entry} as={as} />
+      <EntryBody entry={entry} />
     </RuledRow>
   );
 }

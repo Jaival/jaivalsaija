@@ -51,9 +51,22 @@
 }
 
 /* The overlay would swallow clicks for the whole transition; let them reach
-   the live page. No element is named, so nothing is skipped by hit-testing. */
+   the live page. Only the page content (pageTransition.tsx) is named, and
+   only for its 160ms fade. */
 ::view-transition {
   pointer-events: none;
+}
+
+/* Route change (components/pageTransition.tsx): the new page content fades
+   in; the old page is already gone, so text never doubles. Navbar and footer
+   sit in the root snapshot, which does not animate. Opacity only, so reduced
+   motion needs no variant. */
+::view-transition-group(.page-in) {
+  animation: none;
+}
+
+::view-transition-new(.page-in) {
+  animation: fade-in 160ms var(--ease-out) both;
 }
 
 /* Native form controls and scrollbars follow the active theme class */

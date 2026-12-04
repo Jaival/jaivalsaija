@@ -22,7 +22,8 @@ holds the redesign docs.
 
 ## Not planned (by design)
 
-- Page transitions: rejected again 2026-12-04. Navigation is the most frequent action and v5 has no
-  entrances; the nav underline spring already links pages (after 007 fixes it on scrolled pages).
+- Page transitions: rejected twice, then added on 2026-12-04 at the owner's request as a 160 ms
+  fade-in of the new page only (`components/pageTransition.tsx`). A crossfade was tried first and
+  dropped: old and new text overlapped.
 - Smooth scroll on route change: `data-scroll-behavior='smooth'` in `app/layout.tsx` already handles
   it. In-page jumps are smooth, instant under reduced motion, and anchors have `scroll-mt-28`.

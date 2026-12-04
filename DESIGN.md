@@ -13,5 +13,6 @@
     PDF keeps Google Sans + JetBrains Mono.
   - Four colour families (Amber default, Green, Ice, Rust), light and dark, picked in the footer
     `~/.theme` row. Contrast is tested for every family and mode.
-  - Motion: no entrances except the home headline fade (see `AGENTS.md`, Motion).
+  - Motion: no entrances except the home headline fade and a 160 ms fade-in of the page content on
+    route change (see `AGENTS.md`, Motion).
   - Decisions and history: `plans/v5-redesign.md`.

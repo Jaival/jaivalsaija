@@ -6,6 +6,7 @@ import Navbar from '@/components/navbar';
 import Footer from '@/components/footer';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import PageTransition from '@/components/pageTransition';
 import { feedPath } from '@/utils/blog/paths';
 import { siteUrl } from '@/utils/site';
 import { defaultFamily, familyScript, themeColor } from '@/utils/theme';
@@ -137,7 +138,10 @@ export default function RootLayout({
             <Navbar />
             <main id='main' className='flex-1'>
               <ErrorBoundary>
-                <Suspense fallback={<LoadingSpinner />}>{children}</Suspense>
+                {/* Route changes fade the new page in (components/pageTransition.tsx). */}
+                <PageTransition>
+                  <Suspense fallback={<LoadingSpinner />}>{children}</Suspense>
+                </PageTransition>
               </ErrorBoundary>
             </main>
             <Footer />

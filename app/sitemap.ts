@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getBlog } from '@/utils/blog';
 import { blogPath, postPath, seriesPath } from '@/utils/blog/paths';
-import { absoluteUrl } from '@/utils/site';
+import { absoluteUrl, pagePaths } from '@/utils/site';
 
 // Built once at build time, like every page it lists.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -11,13 +11,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     id => id !== undefined,
   );
 
-  const pages: MetadataRoute.Sitemap = [
-    '/',
-    '/aboutme',
-    '/projects',
-    '/contactme',
-    '/cv',
-  ].map(pathname => ({ url: absoluteUrl(pathname) }));
+  const pages: MetadataRoute.Sitemap = pagePaths.map(pathname => ({
+    url: absoluteUrl(pathname),
+  }));
 
   return [
     ...pages,

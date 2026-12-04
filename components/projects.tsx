@@ -9,13 +9,15 @@ import {
   TitleLine,
 } from '@/components/pipeline';
 import userData, { type Project } from '@/utils/data';
+import { formatPostDate } from '@/utils/blog/kind';
+import { getCi, type CiStatus } from '@/utils/github';
 
 // /projects: the hand-picked projects as ruled rows. Each row has the stack
 // and dates on the title line, the repo link, what it does and, in a second
-// muted paragraph, how it ships; a project with an image gets a small
-// thumbnail at the right.
+// muted paragraph, how it ships, with the live CI result on main under it; a
+// project with an image gets a small thumbnail at the right.
 
-function ProjectRow({ project }: { project: Project }) {
+function ProjectRow({ project, ci }: { project: Project; ci?: CiStatus }) {
   const {
     title,
     dates,
@@ -74,6 +76,23 @@ function ProjectRow({ project }: { project: Project }) {
               {ships}
             </p>
           )}
+          {ci && (
+            <a
+              href={ci.url}
+              target='_blank'
+              rel='noopener noreferrer'
+              className={`mt-2 inline-block ${mutedLink}`}
+            >
+              <span
+                aria-hidden
+                className={ci.passing ? 'text-success' : 'text-destructive'}
+              >
+                {ci.passing ? '✓' : '✗'}{' '}
+              </span>
+              ci {ci.passing ? 'passing' : 'failing'} on {ci.sha},{' '}
+              {formatPostDate(ci.day)}
+            </a>
+          )}
         </div>
         {imgUrl && (
           <div className='relative mt-1.5 hidden h-20 w-32 shrink-0 overflow-hidden rounded-md border border-border bg-muted sm:block md:h-24 md:w-40'>
@@ -91,8 +110,11 @@ function ProjectRow({ project }: { project: Project }) {
   );
 }
 
-export default function Projects() {
+export default async function Projects() {
   const { projects, githubUsername } = userData;
+  const cis = await Promise.all(
+    projects.map(({ githubUrl }) => githubUrl && getCi(githubUrl)),
+  );
 
   return (
     <section className='min-h-svh pt-10 md:pt-16 pb-20'>
@@ -104,9 +126,9 @@ export default function Projects() {
         </div>
 
         <div className='space-y-8'>
-          {projects.map(project => (
+          {projects.map((project, i) => (
             <div key={project.title}>
-              <ProjectRow project={project} />
+              <ProjectRow project={project} ci={cis[i] || undefined} />
             </div>
           ))}
         </div>

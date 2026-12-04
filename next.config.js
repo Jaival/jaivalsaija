@@ -25,6 +25,12 @@ const csp = [
 const nextConfig = {
   reactStrictMode: true,
 
+  // The footer's `~/.build` row. Fixed at build time: pages that revalidate
+  // (home, /projects) re-render later, but the build day must not move.
+  env: {
+    BUILD_DAY: new Date().toISOString().slice(0, 10),
+  },
+
   // Keep essential optimizations for portfolio performance
   experimental: {
     // Simple package optimization for common libraries

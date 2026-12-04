@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { durations, easeOut } from '@/utils/animations';
+import { buttonPrimary } from '@/utils/buttons';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -43,7 +44,8 @@ type ContactFormData = z.infer<typeof contactFormSchema>;
 
 // Labels read like the flags of a command. Field text stays 16 px, so iOS
 // does not zoom in on focus.
-const labelStyle = 'font-mono text-sm font-medium text-primary';
+// gap-0: the shadcn Label is a flex row with a gap; keep "--name" as one word.
+const labelStyle = 'gap-0 font-mono text-sm font-medium text-primary';
 const fieldStyle =
   'bg-background border border-input hover:border-primary/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40 text-foreground placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-200 ease-out text-base';
 
@@ -91,7 +93,9 @@ ${data.email}`;
           name='name'
           render={({ field }) => (
             <FormItem>
-              <FormLabel className={labelStyle}>--name</FormLabel>
+              <FormLabel className={labelStyle}>
+                <span aria-hidden>--</span>name
+              </FormLabel>
               <FormControl>
                 <Input
                   placeholder='Your full name'
@@ -110,7 +114,9 @@ ${data.email}`;
           name='email'
           render={({ field }) => (
             <FormItem>
-              <FormLabel className={labelStyle}>--email</FormLabel>
+              <FormLabel className={labelStyle}>
+                <span aria-hidden>--</span>email
+              </FormLabel>
               <FormControl>
                 <Input
                   placeholder='your@email.com'
@@ -131,7 +137,9 @@ ${data.email}`;
           name='subject'
           render={({ field }) => (
             <FormItem>
-              <FormLabel className={labelStyle}>--subject</FormLabel>
+              <FormLabel className={labelStyle}>
+                <span aria-hidden>--</span>subject
+              </FormLabel>
               <FormControl>
                 <Input
                   placeholder="What's this about?"
@@ -150,7 +158,9 @@ ${data.email}`;
           name='message'
           render={({ field }) => (
             <FormItem>
-              <FormLabel className={labelStyle}>--message</FormLabel>
+              <FormLabel className={labelStyle}>
+                <span aria-hidden>--</span>message
+              </FormLabel>
               <FormControl>
                 <Textarea
                   placeholder='Tell me about the role, or whatever brought you here.'
@@ -173,10 +183,7 @@ ${data.email}`;
           is stored on this site.
         </p>
 
-        <button
-          type='submit'
-          className='inline-flex items-center justify-center h-11 px-8 text-sm font-medium rounded-md bg-primary text-primary-foreground transition-[background-color,transform] duration-200 ease-out hover:bg-primary/90 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background'
-        >
+        <button type='submit' className={buttonPrimary}>
           Send via email
         </button>
 

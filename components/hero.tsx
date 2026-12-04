@@ -1,3 +1,5 @@
+import { mutedLink } from '@/utils/buttons';
+import Chevron from '@/components/chevron';
 import Image from 'next/image';
 import { Rows, SectionLabel } from '@/components/pipeline';
 import { cv } from '@/utils/cv';
@@ -43,15 +45,12 @@ export default function Hero() {
           <a
             href={userData.resumeUrl}
             download='Jaival_Saija_CV.pdf'
-            className='inline-flex h-11 items-center rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors duration-200 ease-out hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+            className='inline-flex h-11 items-center rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground transition-[background-color,scale] duration-[160ms] ease-out hover:bg-primary/90 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background'
           >
             Download CV
           </a>
-          <a
-            href='#pipelines'
-            className='font-mono text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary'
-          >
-            pipelines <span aria-hidden>↓</span>
+          <a href='#pipelines' className={mutedLink}>
+            pipelines <Chevron dir='down' />
           </a>
         </div>
       </header>

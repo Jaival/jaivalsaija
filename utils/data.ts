@@ -1,5 +1,5 @@
 import { postPath } from '@/utils/blog/paths';
-import type { CvEntry } from '@/utils/cv';
+import { cv, skill, type CvEntry } from '@/utils/cv';
 import type { SeriesId } from '@/content/series';
 
 // Enhanced type definitions for better type safety
@@ -68,7 +68,7 @@ export interface UserData {
   about: About;
   availability: Availability;
   /**
-   * Older work that /experience shows after the CV's jobs, but the CV
+   * Older work that /cv shows after the CV's jobs, but the PDF
    * leaves out. Same shape and date format as the CV's entries.
    */
   earlierWork: CvEntry[];
@@ -80,12 +80,13 @@ export interface UserData {
 // Static user data - safe for client components
 const userData: UserData = {
   githubUsername: 'Jaival',
-  name: 'Jaival Saija',
+  // Name, email and city come from the CV, so the two never disagree.
+  name: cv.name,
   designation: 'Junior DevOps & Cloud Engineer',
   headline: 'I build CI pipelines and fix what breaks in production.',
   avatarUrl: '/headshot.webp',
-  email: 'saijajaival@gmail.com',
-  address: 'Kaiserslautern, Germany',
+  email: cv.email,
+  address: cv.location,
   // Seven picked by hand, in this order. Everything else is one click away
   // through the GitHub link under the rows.
   projects: [
@@ -183,24 +184,18 @@ const userData: UserData = {
     ],
   },
   availability: {
-    // Worded like the CV (utils/cv.ts). Home and /aboutme show these as
-    // status rows.
+    // Home's status rows. Only "Looking for" and the permit's end date are
+    // site-only; the rest is the CV's own words (utils/cv.ts).
     facts: [
       {
         label: 'Looking for',
         value:
           'Working student or junior role · DevOps, cloud, platform · anywhere in Germany',
       },
-      { label: 'Hours', value: '20 h/week in semester · up to 40 in breaks' },
-      { label: 'Start', value: 'Available immediately' },
-      {
-        label: 'Permit',
-        value: '§16b AufenthG student permit, valid until 07/2028',
-      },
-      {
-        label: 'Languages',
-        value: 'English C1 · German A1 (Goethe certificate), learning A2',
-      },
+      { label: 'Hours', value: cv.status.hours },
+      { label: 'Start', value: cv.status.start },
+      { label: 'Permit', value: `${cv.status.permit}, valid until 07/2028` },
+      { label: 'Languages', value: skill('Languages') },
     ],
   },
   earlierWork: [

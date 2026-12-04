@@ -1,3 +1,5 @@
+import { mutedLink } from '@/utils/buttons';
+import Chevron from '@/components/chevron';
 import Link from 'next/link';
 import { SectionLabel } from '@/components/pipeline';
 import { getBlog } from '@/utils/blog';
@@ -55,11 +57,8 @@ export default async function RecentPosts() {
         })}
       </ul>
       <div>
-        <Link
-          href={blogPath}
-          className='mt-3 inline-block font-mono text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary'
-        >
-          all posts <span aria-hidden>→</span>
+        <Link href={blogPath} className={`mt-3 inline-block ${mutedLink}`}>
+          all posts <Chevron dir='right' />
         </Link>
       </div>
     </section>

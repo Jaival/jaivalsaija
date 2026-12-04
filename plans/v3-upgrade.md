@@ -75,7 +75,8 @@
   `{ type: 'spring', bounce: 0, duration: 0.35 }`. Bounce (0.25) is spent only on the rare "That's
   me" badge.
 - **Theme change:** keep the circular reveal (delight, occasional, respects reduced motion) but with
-  the strong ease-in-out token (on-screen movement).
+  the strong ease-in-out token (on-screen movement). Changed 2026-12-04 to the strong ease-out at
+  400ms: the ease-in-out start lagged the click (animation-plans/006).
 
 ## 3. Motion tokens (single source of truth)
 

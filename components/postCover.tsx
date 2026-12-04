@@ -17,7 +17,7 @@ export default function PostCover({
 }) {
   return (
     <div
-      className={`relative aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-muted ${className}`}
+      className={`relative aspect-[16/9] overflow-hidden rounded-md border border-border bg-muted ${className}`}
     >
       <Image
         src={cover.src}

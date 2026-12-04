@@ -8,7 +8,7 @@ import {
   View,
 } from '@react-pdf/renderer';
 import { Children, type ReactNode } from 'react';
-import { cv, type CvEntry, type CvProject } from '@/utils/cv';
+import { cv, statusLine, type CvEntry, type CvProject } from '@/utils/cv';
 import { photo, plainText } from './pdfShared';
 
 // The CV PDF, rendered by scripts/cv-pdf.tsx to public/cv.pdf from the same
@@ -273,7 +273,7 @@ export default function CvPdfPipeline({
                   </Text>
                 ))}
               </Text>
-              <Text>{cv.status}</Text>
+              <Text>{statusLine(cv.status)}</Text>
             </View>
           </View>
           {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf's Image has no alt prop */}

@@ -1,16 +1,19 @@
+import { mutedLink } from '@/utils/buttons';
+import Chevron from '@/components/chevron';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { SectionLabel, TitleLine } from '@/components/pipeline';
+import { Rows, SectionLabel, TitleLine } from '@/components/pipeline';
 import CvEntry from '@/components/cvEntry';
-import SkillRows from '@/components/skillRows';
-import { cv } from '@/utils/cv';
+import { cv, statusLine } from '@/utils/cv';
+import userData from '@/utils/data';
 import CvDownload from './cvDownload';
 
 // The CV as a page of the site, laid out like the "A · Pipeline" PDF. It is
 // the reference build of the shared parts in components/pipeline.tsx. The
 // words come from utils/cv.ts, the same data components/cv/cvPdfPipeline.tsx
-// renders to the PDF this page offers.
+// renders to the PDF this page offers. It is also the site's only page for
+// skills, jobs and education: /experience redirects to #experience.
 
 const link =
   'underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary';
@@ -19,8 +22,10 @@ const bullets =
   'mt-2 space-y-1.5 list-disc pl-5 marker:text-primary leading-relaxed';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  // The id is the anchor for /experience's redirect; scroll-mt keeps the
+  // heading below the sticky navbar.
   return (
-    <section className='mt-12'>
+    <section id={title} className='mt-12 scroll-mt-28'>
       <SectionLabel>{title}</SectionLabel>
       {children}
     </section>
@@ -69,7 +74,7 @@ export default function CvPage() {
                   </span>
                 ))}
               </p>
-              <p>{cv.status}</p>
+              <p>{statusLine(cv.status)}</p>
             </div>
           </div>
 
@@ -86,11 +91,8 @@ export default function CvPage() {
 
         <div className='mt-6 flex flex-wrap items-center gap-x-6 gap-y-3'>
           <CvDownload />
-          <Link
-            href='/contactme'
-            className='font-mono text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary'
-          >
-            contact <span aria-hidden>→</span>
+          <Link href='/contactme' className={mutedLink}>
+            contact <Chevron dir='right' />
           </Link>
         </div>
 
@@ -101,9 +103,23 @@ export default function CvPage() {
         </Section>
 
         <Section title='skills'>
-          <div>
-            <SkillRows />
-          </div>
+          {/* What I'm still learning in muted text after "learning:". */}
+          <Rows
+            rows={cv.skills.map(skill => ({
+              label: skill.label,
+              value: (
+                <>
+                  {skill.value}
+                  {skill.learning && (
+                    <span className='text-muted-foreground'>
+                      {' '}
+                      · learning: {skill.learning}
+                    </span>
+                  )}
+                </>
+              ),
+            }))}
+          />
         </Section>
 
         <Section title='education'>
@@ -118,7 +134,8 @@ export default function CvPage() {
 
         <Section title='experience'>
           <div className='space-y-5'>
-            {cv.experience.map(entry => (
+            {/* Then the site's earlier work, which the PDF leaves out. */}
+            {[...cv.experience, ...userData.earlierWork].map(entry => (
               <div key={entry.title + entry.dates}>
                 <CvEntry entry={entry} />
               </div>

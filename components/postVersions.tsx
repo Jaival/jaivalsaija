@@ -1,3 +1,4 @@
+import Chevron from '@/components/chevron';
 import Link from 'next/link';
 import { SectionLabel } from '@/components/pipeline';
 import { formatPostDate } from '@/utils/blog/kind';
@@ -98,7 +99,7 @@ export function VersionGraph({ versions, viewing }: VersionsProps) {
           </span>
           {' · '}
           <Link href={current.href} className={textLink}>
-            v{current.version} is current <span aria-hidden>→</span>
+            v{current.version} is current <Chevron dir='right' />
           </Link>
         </span>
       ) : (
@@ -106,12 +107,12 @@ export function VersionGraph({ versions, viewing }: VersionsProps) {
           href='#history'
           className='underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary'
         >
-          What changed <span aria-hidden>↓</span>
+          What changed <Chevron dir='down' />
         </a>
       )}
       {here.notesHref && (
         <Link href={here.notesHref} className={textLink}>
-          Release notes <span aria-hidden>→</span>
+          Release notes <Chevron dir='right' />
         </Link>
       )}
     </nav>
@@ -203,7 +204,7 @@ export function VersionHistory({ versions, viewing }: VersionsProps) {
                           href={notesHref}
                           className={`relative z-10 mt-1 inline-block font-mono text-sm ${textLink}`}
                         >
-                          Release notes <span aria-hidden>→</span>
+                          Release notes <Chevron dir='right' />
                         </Link>
                       )}
                     </span>
@@ -241,7 +242,7 @@ export function ReleaseLine({
     <p className='flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-sm text-muted-foreground'>
       <ReleaseTag release={release} />
       <Link href={guide.version.href} className={textLink}>
-        Setup guide as of v{release} <span aria-hidden>→</span>
+        Setup guide as of v{release} <Chevron dir='right' />
       </Link>
     </p>
   );

@@ -1,13 +1,16 @@
+import Chevron from '@/components/chevron';
 import ContactForm from '@/components/contactForm';
 import { Rows, SectionLabel } from '@/components/pipeline';
+import { mutedLink } from '@/utils/buttons';
 import userData from '@/utils/data';
+import { cv } from '@/utils/cv';
 import { siteUrl } from '@/utils/site';
 
 // /contactme: the ways to reach me as rows, the CV, and the form. The form is
 // the only client part; everything else renders on the server.
 
 const linkStyle =
-  'underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary';
+  'py-0.5 underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary';
 
 // These go to mail or other sites, never to a route, so plain <a>s.
 const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
@@ -71,7 +74,7 @@ export default function ContactMe() {
                 },
                 {
                   label: 'location',
-                  value: `${address}, open to relocating`,
+                  value: `${address} · ${cv.status.relocation}`,
                 },
               ]}
             />
@@ -79,7 +82,7 @@ export default function ContactMe() {
             {/* Decoration: the button under it is the real download. */}
             <div
               aria-hidden
-              className='mt-8 rounded-lg border border-border bg-muted px-4 py-3 font-mono text-sm leading-relaxed text-foreground break-words'
+              className='mt-8 rounded-md border border-border bg-muted px-4 py-3 font-mono text-sm leading-relaxed text-foreground break-words'
             >
               <p>
                 <span className='text-primary'>$</span> curl -O{' '}
@@ -94,9 +97,9 @@ export default function ContactMe() {
             <a
               href={resumeUrl}
               download='Jaival_Saija_CV.pdf'
-              className='mt-4 inline-flex items-center justify-center h-11 px-8 text-sm font-medium rounded-md bg-primary text-primary-foreground transition-[background-color,transform] duration-200 ease-out hover:bg-primary/90 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+              className={`mt-4 inline-block ${mutedLink}`}
             >
-              Download CV
+              download cv.pdf <Chevron dir='down' />
             </a>
           </div>
 

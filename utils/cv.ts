@@ -1,6 +1,8 @@
 // The CV, as data, shown by app/cv. The words follow my "A · Pipeline"
 // master CV, which is built outside this repo and copied to public/cv.pdf
-// as is: keep the two in step by hand.
+// as is: keep the two in step by hand. The site reads its facts about me
+// (name, email, location, availability, languages) from here too, through
+// utils/data.ts, so the site and the CV can't disagree.
 
 export interface CvLink {
   label: string;
@@ -46,7 +48,17 @@ export interface Cv {
   /** City only on the page; the PDF carries the full address. */
   location: string;
   links: CvLink[];
-  status: string;
+  /**
+   * The availability line under the contact details, in parts: home's
+   * status rows show them one per row. statusLine() joins them as the PDF
+   * prints them.
+   */
+  status: {
+    permit: string;
+    hours: string;
+    start: string;
+    relocation: string;
+  };
   /** In public/. A JPEG, because react-pdf can't read WebP. */
   photo: string;
   skills: CvSkill[];
@@ -76,8 +88,12 @@ export const cv: Cv = {
       href: 'https://www.linkedin.com/in/jaivalsaija',
     },
   ],
-  status:
-    'Work permit: student residence permit (§16b AufenthG) – 20 h/week in semester, up to 40 h/week in breaks · Available immediately · Willing to relocate within Germany',
+  status: {
+    permit: 'Student residence permit (§16b AufenthG)',
+    hours: '20 h/week in semester, up to 40 h/week in breaks',
+    start: 'Available immediately',
+    relocation: 'Willing to relocate within Germany',
+  },
   photo: '/cv-photo.jpg',
   skills: [
     { label: 'Cloud', value: 'AWS (EC2, S3, IAM, VPC, CloudWatch), Firebase' },
@@ -224,3 +240,17 @@ export const cv: Cv = {
     'Cisco CCNA: Introduction to Networks (course)',
   ],
 };
+
+/** The status as one line, worded like the PDF. */
+export function statusLine({ permit, hours, start, relocation }: Cv['status']) {
+  return `Work permit: ${permit[0].toLowerCase()}${permit.slice(1)} – ${hours} · ${start} · ${relocation}`;
+}
+
+/** A skill row's value by its label; throws if the CV has no such row. */
+export function skill(label: string) {
+  const row = cv.skills.find(item => item.label === label);
+  if (!row) {
+    throw new Error(`utils/cv.ts has no "${label}" skill row`);
+  }
+  return row.value;
+}

@@ -1,6 +1,9 @@
 'use client';
 
 import React, { Component, ErrorInfo, ReactNode } from 'react';
+import Chevron from '@/components/chevron';
+import { SectionLabel } from '@/components/pipeline';
+import { buttonPrimary, mutedLink } from '@/utils/buttons';
 
 interface Props {
   children: ReactNode;
@@ -27,59 +30,36 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
+      // Built like app/not-found.tsx: a shell error line, one button, and a
+      // quiet way home.
       return (
-        // CSS entrance: the JS that would drive an animation is exactly what
-        // just failed. `scale(0.9)`, never `scale(0)` — an icon growing from
-        // nothing reads as a cartoon, not as UI.
-        <div className='min-h-svh flex items-center justify-center px-4'>
-          <div className='text-center max-w-md mx-auto'>
-            <div className='w-24 h-24 mx-auto mb-6 bg-destructive rounded-full flex items-center justify-center'>
-              <svg
-                className='w-12 h-12 text-destructive-foreground'
-                fill='none'
-                stroke='currentColor'
-                viewBox='0 0 24 24'
-                aria-hidden='true'
-              >
-                <path
-                  strokeLinecap='round'
-                  strokeLinejoin='round'
-                  strokeWidth={2}
-                  d='M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.732 15.5c-.77.833.192 2.5 1.732 2.5z'
-                />
-              </svg>
-            </div>
-
-            <h2 className='text-2xl font-bold tracking-tight text-foreground mb-4'>
-              This page broke
-            </h2>
-
-            <p className='text-muted-foreground mb-6'>
+        <section className='min-h-svh pt-10 md:pt-16 pb-20'>
+          <div className='max-w-4xl mx-auto px-4 md:px-8'>
+            <SectionLabel as='h1'>This page broke</SectionLabel>
+            <p className='font-mono text-sm text-muted-foreground break-words'>
+              exit 1: {this.state.error?.name ?? 'Error'}
+            </p>
+            <p className='mt-4 text-foreground leading-relaxed'>
               Refreshing usually fixes it. If it doesn&apos;t, the homepage
               should still work.
             </p>
-
-            <div className='flex flex-col sm:flex-row gap-3 justify-center'>
+            <div className='mt-6 flex flex-wrap items-center gap-x-6 gap-y-3'>
               <button
                 type='button'
                 onClick={() => window.location.reload()}
-                className='inline-flex items-center justify-center h-11 px-8 text-sm font-medium rounded-md bg-primary text-primary-foreground transition-[background-color,transform] duration-200 ease-out hover:bg-primary/90 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+                className={buttonPrimary}
               >
-                Refresh Page
+                Refresh page
               </button>
-
-              <button
-                type='button'
-                // A full page load on purpose: it discards the crashed React tree.
-                // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-                onClick={() => (window.location.href = '/')}
-                className='inline-flex items-center justify-center h-11 px-8 text-sm font-medium rounded-md border-2 border-primary text-primary transition-[background-color,color,transform] duration-200 ease-out hover:bg-primary hover:text-primary-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background'
-              >
-                Go Home
-              </button>
+              {/* A plain <a>, not Link: a full page load discards the crashed
+                  React tree. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a href='/' className={mutedLink}>
+                home <Chevron dir='right' />
+              </a>
             </div>
           </div>
-        </div>
+        </section>
       );
     }
 

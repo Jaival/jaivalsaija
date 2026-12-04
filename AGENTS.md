@@ -34,9 +34,13 @@ Jaival Saija's personal site. Edit outside the block above; `next dev` owns it.
 
 ## Motion
 
-- No entrance animations. The one exception is the home headline: the CSS `animate-enter`
-  utility (400 ms fade, 6 px, none under reduced motion). Content is never hidden waiting for JS
-  or scroll.
+- No entrance animations on elements. Two exceptions:
+  - The home headline: the CSS `animate-enter` utility (400 ms fade, 6 px, none under reduced
+    motion).
+  - Route changes: `components/pageTransition.tsx` fades the new page content in (160 ms, opacity
+    only, CSS in `app/globals.css`). The old page leaves at once; a crossfade doubles text. Navbar
+    and footer don't move.
+- Content is never hidden waiting for JS or scroll: no scroll reveals, no stagger, no blur.
 - framer-motion is for interaction only (nav underline, mobile menu, back-to-top).
 - Easing and duration tokens live in `utils/animations.ts` and mirror CSS variables in
   `app/globals.css`; change both together.

@@ -4,10 +4,6 @@ import type { Post } from '@/utils/blog';
 import { formatPostDate, kindLabel, postKind } from '@/utils/blog/kind';
 import { postPath } from '@/utils/blog/paths';
 
-/** A muted mono link, like "all posts →" on home. */
-export const mutedLink =
-  'font-mono text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary';
-
 function PostRow({ post, inSeries }: { post: Post; inSeries: boolean }) {
   const date = formatPostDate(post.date);
 

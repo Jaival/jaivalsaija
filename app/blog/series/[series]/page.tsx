@@ -1,8 +1,10 @@
+import { mutedLink } from '@/utils/buttons';
+import Chevron from '@/components/chevron';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BareUrl, Rows, SectionLabel, type Row } from '@/components/pipeline';
-import PostRows, { mutedLink } from '@/components/postRows';
+import PostRows from '@/components/postRows';
 import series, { type SeriesId } from '@/content/series';
 import { getBlog } from '@/utils/blog';
 import { blogPath, postPath, seriesPath } from '@/utils/blog/paths';
@@ -88,7 +90,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
     <section className='min-h-svh pt-10 md:pt-16 pb-20'>
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
         <Link href={blogPath} className={`${mutedLink} mb-6 inline-block`}>
-          <span aria-hidden>← </span>all posts
+          <Chevron dir='left' /> all posts
         </Link>
 
         <div>

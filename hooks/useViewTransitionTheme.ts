@@ -5,8 +5,8 @@ import { useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { syncThemeColor } from '@/utils/theme';
 
-/** Matches --ease-in-out in globals.css: on-screen movement. */
-const EASE_IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
+/** Matches --ease-out in globals.css: the reveal answers a click. */
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
 export function useViewTransitionTheme() {
   // `resolvedTheme`, not `theme` — when the stored theme is `system`, `theme`
@@ -61,8 +61,8 @@ export function useViewTransitionTheme() {
         ],
       },
       {
-        duration: 500,
-        easing: EASE_IN_OUT,
+        duration: 400,
+        easing: EASE_OUT,
         pseudoElement: '::view-transition-new(root)',
       },
     );

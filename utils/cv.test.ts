@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { cv } from './cv';
+import { cv, statusLine } from './cv';
 import userData from './data';
 
 // Dates read as a range: "MM/YYYY – MM/YYYY", or one that ends in
-// "– present" or "(expected)". A typo here would reach /cv, the experience,
-// projects and about pages, so it fails the build instead.
+// "– present" or "(expected)". A typo here would reach /cv and the projects
+// pages, so it fails the build instead.
 const month = '(0[1-9]|1[0-2])/\\d{4}';
 const range = new RegExp(`^${month} – (${month}( \\(expected\\))?|present)$`);
 
@@ -38,6 +38,13 @@ describe('cv and site data', () => {
   test.each(stacked)('$name lists its stack', ({ stack }) => {
     expect(stack.length).toBeGreaterThan(0);
     expect(stack.every(item => item.trim() !== '')).toBe(true);
+  });
+
+  // The PDF prints this line; the parts are what home's status rows show.
+  test('the status line keeps the PDF wording', () => {
+    expect(statusLine(cv.status)).toBe(
+      'Work permit: student residence permit (§16b AufenthG) – 20 h/week in semester, up to 40 h/week in breaks · Available immediately · Willing to relocate within Germany',
+    );
   });
 
   test('the range accepts only the allowed endings', () => {

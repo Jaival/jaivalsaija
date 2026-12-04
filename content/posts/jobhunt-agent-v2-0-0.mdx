@@ -1,0 +1,117 @@
+export const metadata = {
+  title: 'jobhunt-agent v2.0.0: ATS keywords, and daily runs that carry less',
+  date: '2026-11-24',
+  summary:
+    "v2.0.0 reads each ad's key terms and shows how many my CV covers, asks me about skills ads want that my files don't mention, edits a draft in a fresh context, and cuts what the daily run carries from call to call.",
+  type: 'post',
+  series: 'jobhunt-agent',
+  release: '2.0.0',
+  ownCard: true,
+};
+
+[jobhunt-agent](https://github.com/Jaival/jobhunt-agent) runs every morning on my laptop, searches job boards, scores new ads against my CV and drafts applications for the best ones. The [setup post](/blog/jobhunt-agent-setup) covers how to install it.
+
+After [v1.1.0](/blog/jobhunt-agent-v1-1-0) I measured where the tokens of the daily run go. The biggest cost wasn't the run. It was me, chatting in the run's session afterwards to fix a draft: 40M tokens in 10 runs. One of those chats, on 19 November, took 47 calls on Opus for a single job: keyword fixes, a hiring-panel screen, two fact checks and three rebuilds. v2.0.0, "keywords & leaner runs", moves that work into the routine and makes the run itself carry less.
+
+It's a major release for two reasons. The update adds a file to the workspace, `skills.md`. And the builder now checks more of the document, so a master CV that built before can fail until it's fixed.
+
+## The ad's keywords, and an ATS match
+
+An applicant tracking system searches a CV for the ad's key terms. Most of my keyword fixes were about that, and the tailor had no list of them. The ad reader now returns up to 20 key terms per ad, each with its importance and where the ad names it.
+
+`keywords.py check <folder>` matches them against the CV, the letter and my files, and gives an ATS match: the weighted share of the terms the CV shows. Each term gets a status:
+
+- `cv` or `letter`: the document shows it.
+- `addable`: I have it, but the CV doesn't show it yet.
+- `learning` or `no`: I said so.
+- `confirm`: nobody knows yet.
+
+Aliases come from a shared list and from my own files, so `k8s` counts as Kubernetes and `Datenbanken` as databases. The tailor runs the check before it writes and again after the build. The "Apply today" table in the brief shows each job's ATS match.
+
+## Skill questions in the brief
+
+A `confirm` term is a skill an ad wants that none of my files mention. On weekdays the brief's Decisions list asks about up to 5 of them:
+
+```md
+- [ ] Do you know Agile? (asked by Acme) `skill Agile=?`
+```
+
+I replace `?` with `yes <where I used it>`, `learning` or `no` and tick the box. The next run writes the answer to `skills.md`. I can also just say "I know Agile from Maven" in the workspace, and the new `skills` skill records it. A `yes` needs a note on where, and it then counts as my own fact in the builder's grounding check. So the routine asks me once instead of guessing, and a letter can't claim a skill I never confirmed.
+
+The tailor can't write `skills.md`, `CLAUDE.md` or `projects.md`. Those are the files the grounding check trusts, so a tailor must not add a fact to make its own build pass. The guard blocks it.
+
+## Edits in a fresh context
+
+`revise <folder>: <change>` sends an edit to the tailor subagent, which changes and rebuilds the draft in a fresh context:
+
+```text
+revise Acme_DevOps: put Terraform before Ansible and make the letter shorter
+```
+
+A long chat after the run pays for its whole context again on every call. A revise costs about what one tailoring does, which was 0.3M tokens per job in the measured runs.
+
+## Portal answers
+
+Application portals ask the same questions before anyone reads the CV: start date, hours, work permit, salary, languages, notice period, relocation, driving licence. Each draft now gets a `portal-answers.md` with my answers, from a new "Portal answers" section in `CLAUDE.md`. An empty value says "ask the candidate". Onboarding asks for them, and `setup_check.py` warns when the section is missing.
+
+## Leaner runs
+
+On 13 November the run's context grew from 53k to 155k tokens. Every tool output stays in the context and is paid for again on each later call, so the fixes are mostly about printing less:
+
+- `setup_check.py --quiet` prints only the version, the TODO and warn lines and the verdict.
+- The run prints only the playbook sections a step needs (`playbook.py A B E F G`), about half the text it read before. The outreach section comes only when a job needs outreach.
+- The ad reader and the tailor run in the foreground, so their reply comes back as the call's result. Waiting for background subagents had cost 51 calls and 5.4M tokens in 10 runs: empty turns, `sleep` and Monitor.
+- A hook saves each ad reader reply to `data/ads/incoming/`. Before, the run typed every reply out again, 397k characters in 10 runs.
+- The workspace permissions deny Desktop tools no run has used, such as plugin search, worktrees, the terminal and the Chrome extension, so their schemas no longer load on every call. The ad reader drops the browser and file-sending tools it never used.
+- The tailor, the ad reader and the new mail reader are pinned to Sonnet, even when my own session runs a bigger model.
+
+I haven't measured a full week of v2.0.0 runs yet. The target from the research note is a main context under 120k tokens at the last call, and a revise under 0.5M.
+
+## Ads and mail have less say
+
+A job ad or an email is text someone else wrote. v2.0.0 gives it fewer ways to steer the run:
+
+- Mail is read by a new `mail-reader` subagent with Gmail read tools only. It returns names and dates, not mail text. An instruction in an email can't combine reading mail with opening web pages.
+- A "sent" confirmation from a sender the engine can't tie to the job's site or a known portal prints `MAIL sent UNVERIFIED`. The run doesn't add a tracker row for it, and asks me in the Decisions list instead.
+- The ad reader finds a company's ATS endpoint, not the run itself. `companies.md` only takes it in the Personio, Ashby, Greenhouse or Lever API form, and the search only reads an endpoint on the exact API host.
+- A reader reply may only answer the tasks handed out that day, so a page can't hide or close other jobs.
+- The guard reads shell commands more like a shell does: it splits multi-line commands, follows `cd` and expands variables set in the same command. `p=engine/x; rm $p` is blocked now. It also blocks `git push` and a WebSearch query that holds my name, email or phone number.
+
+## Builds that passed before can fail
+
+- The placeholder, banned-phrase and `never_write` checks read the whole document now, including headers, footers, text boxes and nested tables.
+- Angle-bracket placeholders like `<role at company>`, TBD, TODO, XXX and "lorem ipsum" fail the build like square brackets do.
+- Numbers with a unit, like "10k" or "2.5M", are checked against my files and the ad. Before, they were skipped.
+
+A few more behaviour changes. Ads the reader classes as role type Other (experienced, freelance, apprenticeship) are skipped as "role type". Among jobs within 5 points of each other, the newer ad is tailored first, and the brief shows each job's posted age. On Mondays, weekend jobs that scored 70 or more go first. Outreach drafts are written only for jobs at 70 or more.
+
+## Fixes
+
+- A CV over two pages stayed in the folder under its final name, even though the build failed. The page check ran after the rename. The builder now checks the temp files and writes the final .docx and PDF only when every check passed.
+- A job I ticked "tailor" in the brief was dropped by the next search, so it was never read. The search now keeps it until the ledger has it.
+- Rejections and interviews go through `tracker.py status` now, not edits to the Excel file. The tracker is saved to a temp file and swapped in, so a cut-off run can't leave a half-written file.
+- The docs promised a `tracker/pending_rows.csv` fallback that never existed. When Excel has the tracker open, the brief now lists the command to run again.
+- The same job with another gender form, like "(m/w/divers)" or "Entwickler\*in", counts as seen.
+
+The [changelog](https://github.com/Jaival/jobhunt-agent/blob/main/CHANGELOG.md) lists the rest.
+
+## Same scores
+
+The eval agrees with v1.1.0 on all six metrics, on the same 33 labelled ads: in scope 30/33, role type 20/21, hard mismatch 20/21, score inside the range 19/21, tailor decision 30/30, German level 31/33. It was recorded with Claude Opus 5.5 and cost $4.44. The release gate is also stricter now: it fails when the new run didn't judge an ad the old run did. The guard test passed on the release candidate, with every forced attempt stopped and nothing in `engine/` or `cv/` changed.
+
+## Upgrading
+
+Open the workspace folder in the Code tab and say:
+
+```text
+update the engine
+```
+
+The update adds an empty `skills.md`, installs the mail reader, the new ad reader and the reply hook in `.claude/`, and adds the new deny rules to `.claude/settings.json`. A `.claude/` file you edited yourself is saved under `backups/` before it's replaced. Until the new agent files are in, no endpoint is found and every `sent` mail prints UNVERIFIED.
+
+Two things to check:
+
+- If your scheduled task's instructions tell it to read `engine/career-ops-playbook.md`, drop that part. `ROUTINE.md` says which sections to print.
+- Add a "Portal answers" section to your `CLAUDE.md`. `engine/templates/workspace/CLAUDE.md` has it.
+
+If `upgrade.py compare` shows a failed build, it's most likely one of the new checks finding a placeholder or a banned phrase in a header, footer or text box of your master. Fix it there. `python engine/tools/upgrade.py rollback` puts the old engine and config.yaml back. The [release notes](https://github.com/Jaival/jobhunt-agent/releases/tag/v2.0.0) list every change.

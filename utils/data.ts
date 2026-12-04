@@ -87,7 +87,7 @@ const userData: UserData = {
   avatarUrl: '/headshot.webp',
   email: cv.email,
   address: cv.location,
-  // Seven picked by hand, in this order. Everything else is one click away
+  // Eight picked by hand, in this order. Everything else is one click away
   // through the GitHub link under the rows.
   projects: [
     {
@@ -135,6 +135,18 @@ const userData: UserData = {
       websiteLabel: 'npm',
       ships:
         'When the version on main changes, GitHub Actions runs the tests, publishes to npm with provenance, then tags the release. CodeQL scans the code.',
+    },
+    {
+      title: 'jaivalsaija.dev',
+      dates: '11/2022 – present',
+      stack: ['Next.js', 'TypeScript', 'GitHub Actions', 'Vercel'],
+      description:
+        'This site: my portfolio and a blog where every post is an MDX file in the repo, so publishing is a git push. Four colour themes, light and dark, each checked for WCAG AA contrast by a test that reads the CSS.',
+      githubUrl: 'https://github.com/Jaival/jaivalsaija',
+      websiteUrl: '/site',
+      websiteLabel: 'How it ships',
+      ships:
+        'Every pull request runs the type-check, lint, tests and a full build, plus CodeQL and Lighthouse, and gets its own Vercel preview. A merge to main deploys.',
     },
     {
       title: 'NextGleis',

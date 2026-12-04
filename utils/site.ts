@@ -13,7 +13,14 @@ export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
     : 'http://localhost:3000';
 
 /** The pages outside the blog, for the sitemap and the 404's suggestion. */
-export const pagePaths = ['/', '/aboutme', '/projects', '/contactme', '/cv'];
+export const pagePaths = [
+  '/',
+  '/aboutme',
+  '/projects',
+  '/contactme',
+  '/cv',
+  '/site',
+];
 
 /** Absolute URL for a site path, e.g. '/blog' -> 'https://…/blog'. */
 export const absoluteUrl = (pathname: string) =>

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import userData from 'utils/data';
 import FamilyPicker from '@/components/familyPicker';
 import { formatPostDate } from '@/utils/blog/kind';
@@ -22,13 +23,13 @@ const repo = process.env.VERCEL_GIT_REPO_SLUG;
 const buildDay = process.env.BUILD_DAY;
 
 /**
- * Mono lines, `·` separated, under a rule: contact, the colour family, then
- * the commit and day of the build.
+ * Mono lines, `·` separated, under a rule: contact, then the colour family
+ * with the commit and day of the build at the right (under it on phones).
  */
 export default function Footer() {
   return (
     <footer className='border-t border-border'>
-      <div className='max-w-4xl px-4 md:px-8 py-8 mx-auto space-y-3'>
+      <div className='max-w-4xl px-4 md:px-8 py-8 mx-auto space-y-2'>
         <nav aria-label='Contact'>
           <ul className='flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-sm text-muted-foreground'>
             <li>© {new Date().getFullYear()} Jaival Saija</li>
@@ -49,24 +50,33 @@ export default function Footer() {
             ))}
           </ul>
         </nav>
-        <FamilyPicker />
-        {sha && owner && repo && buildDay && (
-          <p className='flex flex-wrap items-center gap-x-3 font-mono text-sm text-muted-foreground'>
-            <span aria-hidden>~/.build</span>
-            <span className='sr-only'>{'Built from commit '}</span>
-            <a
-              href={`https://github.com/${owner}/${repo}/commit/${sha}`}
-              target='_blank'
-              rel='noopener noreferrer'
-              className='py-0.5 underline decoration-transparent underline-offset-4 transition-[color,text-decoration-color] duration-200 ease-out hover:text-primary hover:decoration-primary'
-            >
-              {sha.slice(0, 7)}
-            </a>
-            {dot}
-            <span className='sr-only'>{' on '}</span>
-            {formatPostDate(buildDay)}
-          </p>
-        )}
+        <div className='flex flex-wrap items-center justify-between gap-x-6 gap-y-2'>
+          <FamilyPicker />
+          {sha && owner && repo && buildDay && (
+            <p className='flex flex-wrap items-center gap-x-3 font-mono text-sm text-muted-foreground'>
+              <span aria-hidden>~/.build</span>
+              <span className='sr-only'>{'Built from commit '}</span>
+              <a
+                href={`https://github.com/${owner}/${repo}/commit/${sha}`}
+                target='_blank'
+                rel='noopener noreferrer'
+                className='py-0.5 underline decoration-transparent underline-offset-4 transition-[color,text-decoration-color] duration-200 ease-out hover:text-primary hover:decoration-primary'
+              >
+                {sha.slice(0, 7)}
+              </a>
+              {dot}
+              <span className='sr-only'>{' on '}</span>
+              {formatPostDate(buildDay)}
+              {dot}
+              <Link
+                href='/site'
+                className='py-0.5 underline decoration-transparent underline-offset-4 transition-[color,text-decoration-color] duration-200 ease-out hover:text-primary hover:decoration-primary'
+              >
+                how it ships
+              </Link>
+            </p>
+          )}
+        </div>
       </div>
     </footer>
   );

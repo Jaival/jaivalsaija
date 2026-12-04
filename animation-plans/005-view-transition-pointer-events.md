@@ -8,16 +8,15 @@
 
 ## Problem
 
-While a view transition runs, the `::view-transition` overlay sits on top of
-the page and captures pointer events. Any click during the transition is lost.
+While a view transition runs, the `::view-transition` overlay sits on top of the page and captures
+pointer events. Any click during the transition is lost.
 
-This site runs a view transition on every theme toggle
-(`hooks/useViewTransitionTheme.ts`, 500ms circular reveal). After plan 004 it
-also runs one on a colour-family change. A reader who toggles the theme and
-clicks a link right away gets nothing for up to 500ms.
+This site runs a view transition on every theme toggle (`hooks/useViewTransitionTheme.ts`, 500ms
+circular reveal). After plan 004 it also runs one on a colour-family change. A reader who toggles
+the theme and clicks a link right away gets nothing for up to 500ms.
 
-The Next.js 16 guide (`node_modules/next/dist/docs/01-app/02-guides/view-transitions.md`,
-"Keeping the page interactive") documents the fix.
+The Next.js 16 guide (`node_modules/next/dist/docs/01-app/02-guides/view-transitions.md`, "Keeping
+the page interactive") documents the fix.
 
 Current CSS (`app/globals.css:40-45`):
 
@@ -49,14 +48,14 @@ Current CSS (`app/globals.css:40-45`):
 
 ## Repo conventions to follow
 
-- Comments explain why, in plain first person/neutral prose, above the rule
-  (exemplar: `app/globals.css:282-285`, the `enter` keyframes comment).
+- Comments explain why, in plain first person/neutral prose, above the rule (exemplar:
+  `app/globals.css:282-285`, the `enter` keyframes comment).
 
 ## Steps
 
-1. In `app/globals.css`, directly after the `::view-transition-old(root), ::view-transition-new(root)`
-   block (ends near line 45), add the `::view-transition` rule with its comment,
-   exactly as in Target.
+1. In `app/globals.css`, directly after the
+   `::view-transition-old(root), ::view-transition-new(root)` block (ends near line 45), add the
+   `::view-transition` rule with its comment, exactly as in Target.
 
 ## Boundaries
 
@@ -70,9 +69,9 @@ Current CSS (`app/globals.css:40-45`):
 
 - **Mechanical**: `bun run lint`, `bun run build` pass.
 - **Feel check** (`bun run build && bun run start`, Chrome):
-  - Click the theme toggle, then click a nav link within ~200ms. The
-    navigation happens. Before, the click was lost.
+  - Click the theme toggle, then click a nav link within ~200ms. The navigation happens. Before, the
+    click was lost.
   - The circular reveal still plays as before.
-  - DevTools > Elements: during a slowed transition (Animations panel 10%),
-    `::view-transition` shows `pointer-events: none`.
+  - DevTools > Elements: during a slowed transition (Animations panel 10%), `::view-transition`
+    shows `pointer-events: none`.
 - **Done when**: a click during the reveal reaches the page; checks pass.

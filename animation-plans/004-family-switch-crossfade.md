@@ -8,8 +8,8 @@
 
 ## Problem
 
-The footer `~/.theme` row (`components/familyPicker.tsx:48-53`) switches the
-colour family of the whole page in one frame:
+The footer `~/.theme` row (`components/familyPicker.tsx:48-53`) switches the colour family of the
+whole page in one frame:
 
 ```tsx
 // components/familyPicker.tsx:48 — current
@@ -20,28 +20,27 @@ colour family of the whole page in one frame:
   ...
 ```
 
-`setFamily` (`utils/theme.ts:54`) is synchronous. It sets
-`document.documentElement.dataset.family` and syncs `theme-color`. People
-rarely switch the family, and it is a moment to enjoy, so a short crossfade is
-worth it.
+`setFamily` (`utils/theme.ts:54`) is synchronous. It sets `document.documentElement.dataset.family`
+and syncs `theme-color`. People rarely switch the family, and it is a moment to enjoy, so a short
+crossfade is worth it.
 
 Note: `app/globals.css:41-45` sets `animation: none` on
-`::view-transition-old(root), ::view-transition-new(root)` (for the theme
-toggle's circular reveal). So the browser's default crossfade is off. This plan
-drives the fade itself with WAAPI, like `hooks/useViewTransitionTheme.ts` does.
+`::view-transition-old(root), ::view-transition-new(root)` (for the theme toggle's circular reveal).
+So the browser's default crossfade is off. This plan drives the fade itself with WAAPI, like
+`hooks/useViewTransitionTheme.ts` does.
 
 ## Target
 
-On click, if the browser supports `document.startViewTransition` and the user
-does not prefer reduced motion:
+On click, if the browser supports `document.startViewTransition` and the user does not prefer
+reduced motion:
 
 - Run `setFamily(family)` inside `startViewTransition`.
 - After `transition.ready`, fade `::view-transition-new(root)` in from opacity 0 to 1.
 - Use **200ms** and `cubic-bezier(0.23, 1, 0.32, 1)` (the repo's `--ease-out`).
 
-Otherwise call `setFamily(family)` directly (no animation). Only opacity
-changes, so reduced-motion users could keep it. But the theme toggle skips its
-view transition under reduced motion, and this matches it for consistency.
+Otherwise call `setFamily(family)` directly (no animation). Only opacity changes, so reduced-motion
+users could keep it. But the theme toggle skips its view transition under reduced motion, and this
+matches it for consistency.
 
 ```tsx
 // components/familyPicker.tsx — target helper, above the component
@@ -73,38 +72,36 @@ And the button: `onClick={() => switchFamily(family)}`.
 
 ## Repo conventions to follow
 
-- Exemplar: `hooks/useViewTransitionTheme.ts` (same `canAnimate` check, same
-  `startViewTransition` cast, same `animate(..., { pseudoElement })` call).
+- Exemplar: `hooks/useViewTransitionTheme.ts` (same `canAnimate` check, same `startViewTransition`
+  cast, same `animate(..., { pseudoElement })` call).
 - Inline easing string with a comment naming the CSS token it mirrors, as in
   `hooks/useViewTransitionTheme.ts:8`.
 
 ## Steps
 
-1. In `components/familyPicker.tsx`, add `type Family` to the import from
-   `@/utils/theme` (it is exported at `utils/theme.ts:7`).
+1. In `components/familyPicker.tsx`, add `type Family` to the import from `@/utils/theme` (it is
+   exported at `utils/theme.ts:7`).
 2. Add `EASE_OUT` and `switchFamily` from Target above the `FamilyPicker` component.
 3. Change the button's `onClick` to `() => switchFamily(family)`.
 4. Do not edit `utils/theme.ts`.
 
 ## Boundaries
 
-- Do NOT change `app/globals.css` (the `animation: none` rule must stay; the
-  theme toggle depends on it).
+- Do NOT change `app/globals.css` (the `animation: none` rule must stay; the theme toggle depends on
+  it).
 - Do NOT add a dependency or a new hook file.
 - Do NOT animate on page load or when the head script sets the family.
 - Do NOT edit `AGENTS.md` or `advisor-plans/`.
 
 ## Verification
 
-- **Mechanical**: `bun run lint`, `bun run type-check`, `bun test`,
-  `bun run build` pass.
+- **Mechanical**: `bun run lint`, `bun run type-check`, `bun test`, `bun run build` pass.
 - **Feel check** (`bun run build && bun run start`, Chrome):
-  - Click `green`, `ice`, `rust`, `amber` in the footer. The page colours
-    crossfade over ~200ms. They do not snap, and there is no white flash.
-  - Click two families fast, one after the other. The second click wins and
-    the page ends on the second family (a new view transition skips the old one).
-  - Toggle dark mode after a family switch. The circular reveal still works
-    as before.
+  - Click `green`, `ice`, `rust`, `amber` in the footer. The page colours crossfade over ~200ms.
+    They do not snap, and there is no white flash.
+  - Click two families fast, one after the other. The second click wins and the page ends on the
+    second family (a new view transition skips the old one).
+  - Toggle dark mode after a family switch. The circular reveal still works as before.
   - Emulate `prefers-reduced-motion: reduce`: the family switches instantly.
   - Firefox without View Transitions: switches instantly, no error in the console.
   - DevTools Animations at 10%: one opacity fade on `::view-transition-new(root)`.

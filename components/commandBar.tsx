@@ -4,7 +4,13 @@ import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { switchFamily } from '@/components/familyPicker';
-import { complete, run, type Action, type Line } from '@/utils/commands';
+import {
+  complete,
+  run,
+  type Action,
+  type BlogEntry,
+  type Line,
+} from '@/utils/commands';
 import { syncThemeColor } from '@/utils/theme';
 import userData from '@/utils/data';
 
@@ -27,9 +33,12 @@ interface Entry {
 export default function CommandBar({
   open,
   onClose,
+  posts,
 }: {
   open: boolean;
   onClose: () => void;
+  /** Every post, newest first, for `ls blog` and `cd blog/<slug>`. */
+  posts: BlogEntry[];
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -93,7 +102,7 @@ export default function CommandBar({
   };
 
   const submit = () => {
-    const { lines, action } = run(value);
+    const { lines, action } = run(value, posts);
     if (value.trim()) {
       setHistory(previous => [...previous, value.trim()]);
     }
@@ -178,7 +187,7 @@ export default function CommandBar({
           onKeyDown={event => {
             if (event.key === 'Tab') {
               event.preventDefault();
-              setValue(complete(value));
+              setValue(complete(value, posts));
             } else if (event.key === 'ArrowUp') {
               event.preventDefault();
               recall(1);

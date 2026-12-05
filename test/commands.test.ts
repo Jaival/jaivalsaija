@@ -38,6 +38,8 @@ describe('run', () => {
     for (const name of ['cd', 'ls', 'open cv', 'contact', 'theme', 'exit']) {
       expect(lines).toContain(name);
     }
+    expect(lines).toContain('ls blog');
+    expect(lines).toContain('tail blog');
     expect(lines).not.toContain('sudo');
   });
 
@@ -80,6 +82,70 @@ describe('run', () => {
 
   test('blank input does nothing', () => {
     expect(run('   ')).toEqual({ lines: [] });
+  });
+});
+
+// Newest first, as getBlog() orders them.
+const posts = [
+  { slug: 'kubernetes-lab', title: 'A Kubernetes lab', date: '2026-11-20' },
+  { slug: 'jobhunt-agent-v2', title: 'jobhunt-agent v2', date: '2026-10-22' },
+  { slug: 'jobhunt-agent-v1', title: 'jobhunt-agent v1', date: '2026-09-01' },
+  { slug: 'dockerizing', title: 'Dockerizing', date: '2026-08-15' },
+];
+
+describe('blog', () => {
+  test('ls blog lists every post as a link, newest first', () => {
+    for (const input of ['ls blog', 'ls blog/', 'ls ~/blog']) {
+      const { lines } = run(input, posts);
+      expect(lines.map(line => line.href)).toEqual(
+        posts.map(post => `/blog/${post.slug}`),
+      );
+    }
+    expect(run('ls blog', posts).lines[0].text).toContain('kubernetes-lab');
+  });
+
+  test('tail blog shows the three newest posts', () => {
+    const { lines } = run('tail blog', posts);
+    expect(lines.map(line => line.href)).toEqual([
+      '/blog/kubernetes-lab',
+      '/blog/jobhunt-agent-v2',
+      '/blog/jobhunt-agent-v1',
+    ]);
+    expect(lines[0].text).toContain('A Kubernetes lab');
+  });
+
+  test('tail without blog is an error', () => {
+    expect(run('tail', posts).lines[0].tone).toBe('error');
+  });
+
+  test('cd blog/<slug> opens the post; a missing slug is an error', () => {
+    for (const input of ['cd blog/dockerizing', 'cd ~/blog/dockerizing/']) {
+      expect(run(input, posts).action).toEqual({
+        type: 'navigate',
+        href: '/blog/dockerizing',
+      });
+    }
+    const missing = run('cd blog/nope', posts);
+    expect(missing.action).toBeUndefined();
+    expect(missing.lines[0].text).toBe(
+      'cd: blog/nope: no such file or directory',
+    );
+  });
+
+  test('cd blog still opens the blog index', () => {
+    expect(run('cd blog', posts).action).toEqual({
+      type: 'navigate',
+      href: '/blog',
+    });
+  });
+
+  test('tab completes a post slug after blog/', () => {
+    expect(complete('cd blog/k', posts)).toBe('cd blog/kubernetes-lab');
+    expect(complete('cd blog/d', posts)).toBe('cd blog/dockerizing');
+    // Two fit: complete the shared part, like a shell.
+    expect(complete('cd blog/j', posts)).toBe('cd blog/jobhunt-agent-v');
+    expect(complete('ls b', posts)).toBe('ls blog');
+    expect(complete('tail b', posts)).toBe('tail blog');
   });
 });
 

@@ -7,6 +7,7 @@ import Footer from '@/components/footer';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import PageTransition from '@/components/pageTransition';
+import { getBlog } from '@/utils/blog';
 import { feedPath } from '@/utils/blog/paths';
 import { siteUrl } from '@/utils/site';
 import { defaultFamily, familyScript, themeColor } from '@/utils/theme';
@@ -104,11 +105,19 @@ export const viewport: Viewport = {
   colorScheme: 'light dark',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // The command bar's `ls blog` / `cd blog/<slug>`: a small list, not the MDX.
+  const { posts } = await getBlog();
+  const blogEntries = posts.map(({ slug, title, date }) => ({
+    slug,
+    title,
+    date,
+  }));
+
   return (
     <html
       lang='en'
@@ -135,7 +144,7 @@ export default function RootLayout({
             >
               skip to content
             </a>
-            <Navbar />
+            <Navbar posts={blogEntries} />
             <main id='main' className='flex-1'>
               <ErrorBoundary>
                 {/* Route changes fade the new page in (components/pageTransition.tsx). */}

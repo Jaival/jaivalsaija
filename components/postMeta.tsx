@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
-import { KindTag } from '@/components/pipeline';
 import series, { type SeriesId } from '@/content/series';
 import { seriesPath } from '@/utils/blog/paths';
 import { formatPostDate, kindLabel, postKind } from '@/utils/blog/kind';
@@ -10,54 +9,49 @@ function PostDate({ date }: { date: string }) {
   return <time dateTime={date}>{formatPostDate(date)}</time>;
 }
 
-type PostMetaProps = Pick<
+/** `·` between facts, hidden from screen readers. */
+function Dotted({ items }: { items: { key: string; node: ReactNode }[] }) {
+  return items.map(({ key, node }, i) => (
+    <Fragment key={key}>
+      {i > 0 && (
+        <span aria-hidden className='px-2'>
+          ·
+        </span>
+      )}
+      <span>{node}</span>
+    </Fragment>
+  ));
+}
+
+type KickerProps = Pick<
   PostSummary,
-  | 'date'
-  | 'updated'
-  | 'type'
-  | 'release'
-  | 'draft'
-  | 'seriesPart'
-  | 'readingMinutes'
+  'type' | 'release' | 'draft' | 'seriesPart'
 > & {
   series?: SeriesId;
-  className?: string;
 };
 
 /**
- * The mono line above a post's title: kind tag, then date, update date,
- * reading time and series part, `·` separated.
+ * The tracked uppercase line above a post's title: kind, draft and series
+ * part, `·` separated.
  */
-export default function PostMeta({
-  date,
-  updated,
+export function PostKicker({
   type,
   release,
   draft,
   series: seriesId,
   seriesPart,
-  readingMinutes,
-  className = '',
-}: PostMetaProps) {
-  const facts: { key: string; node: ReactNode }[] = [
-    { key: 'date', node: <PostDate date={date} /> },
+}: KickerProps) {
+  const items: { key: string; node: ReactNode }[] = [
+    {
+      key: 'kind',
+      node: kindLabel(postKind({ type, release, series: seriesId })),
+    },
   ];
-  if (updated) {
-    facts.push({
-      key: 'updated',
-      node: (
-        <>
-          updated <PostDate date={updated} />
-        </>
-      ),
-    });
-  }
-  // Updates are a paragraph or two; a read time there is noise.
-  if (type === 'post') {
-    facts.push({ key: 'read', node: `${readingMinutes} min read` });
+  if (draft) {
+    items.push({ key: 'draft', node: 'draft' });
   }
   if (seriesId) {
-    facts.push({
+    items.push({
       key: 'series',
       node: (
         <>
@@ -74,23 +68,52 @@ export default function PostMeta({
   }
 
   return (
-    <p
-      className={`flex flex-wrap items-center gap-y-1 font-mono text-sm text-muted-foreground ${className}`}
-    >
-      <KindTag className='mr-2'>
-        {kindLabel(postKind({ type, release, series: seriesId }))}
-      </KindTag>
-      {draft && <KindTag className='mr-2'>draft</KindTag>}
-      {facts.map(({ key, node }, i) => (
-        <Fragment key={key}>
-          {i > 0 && (
-            <span aria-hidden className='px-2'>
-              ·
-            </span>
-          )}
-          <span>{node}</span>
-        </Fragment>
-      ))}
+    <p className='flex flex-wrap items-center gap-y-1 font-mono text-sm uppercase tracking-[0.12em] text-muted-foreground'>
+      <Dotted items={items} />
+    </p>
+  );
+}
+
+type BylineProps = Pick<
+  PostSummary,
+  'date' | 'updated' | 'type' | 'readingMinutes'
+>;
+
+/**
+ * The byline between two rules under a post's deck: author, date, update
+ * date and reading time.
+ */
+export function PostByline({
+  date,
+  updated,
+  type,
+  readingMinutes,
+}: BylineProps) {
+  const items: { key: string; node: ReactNode }[] = [
+    {
+      key: 'author',
+      node: <span className='text-foreground'>Jaival Saija</span>,
+    },
+    { key: 'date', node: <PostDate date={date} /> },
+  ];
+  if (updated) {
+    items.push({
+      key: 'updated',
+      node: (
+        <>
+          updated <PostDate date={updated} />
+        </>
+      ),
+    });
+  }
+  // Updates are a paragraph or two; a read time there is noise.
+  if (type === 'post') {
+    items.push({ key: 'read', node: `${readingMinutes} min read` });
+  }
+
+  return (
+    <p className='flex flex-wrap items-center gap-y-1 border-y border-border py-3 font-mono text-sm text-muted-foreground'>
+      <Dotted items={items} />
     </p>
   );
 }

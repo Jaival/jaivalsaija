@@ -12,7 +12,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { durations, easeOut, spring } from '@/utils/animations';
-import { navigationItems } from '@/utils/site';
+import { navigationItems, openCommandEvent } from '@/utils/site';
 import { Cursor } from '@/components/pipeline';
 import { useViewTransitionTheme } from '../hooks/useViewTransitionTheme';
 
@@ -335,17 +335,25 @@ export default function Navbar() {
     setPreview(null);
   }
 
-  // Ctrl/⌘ K opens the command line from anywhere, as in most dev tools.
+  // Ctrl/⌘ K opens the command line from anywhere, as in most dev tools;
+  // so does the footer hint, by event.
   useEffect(() => {
+    const open = () => {
+      setCommandLoaded(true);
+      setCommandOpen(true);
+    };
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setCommandLoaded(true);
-        setCommandOpen(true);
+        open();
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener(openCommandEvent, open);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener(openCommandEvent, open);
+    };
   }, []);
 
   // Escape closes it, like every other dismissible overlay.

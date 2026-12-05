@@ -2,17 +2,17 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { SectionLabel } from '@/components/pipeline';
 import MissingPath, { DidYouMean } from '@/components/missingPath';
-import { buttonPrimary } from '@/utils/buttons';
 import { getBlog } from '@/utils/blog';
 import { blogPath, postPath, seriesPath } from '@/utils/blog/paths';
-import { pagePaths } from '@/utils/site';
+import { buttonPrimary, mutedLink } from '@/utils/buttons';
+import { navigationItems, pagePaths } from '@/utils/site';
 
 export const metadata: Metadata = {
   title: 'Not found - Jaival Saija',
 };
 
-// A shell's error for a path that isn't there, under the title, and its
-// "did you mean" for the nearest real page.
+// A shell's error for a path that isn't there, under the title, its
+// "did you mean" for the nearest real page, and `ls` of every page.
 export default async function NotFound() {
   const { posts } = await getBlog();
   const series = new Set(posts.flatMap(post => post.series ?? []));
@@ -30,6 +30,21 @@ export default async function NotFound() {
           cd: <MissingPath />: no such file or directory
         </p>
         <DidYouMean paths={paths} />
+        {/* What does exist: every page, as `ls` would print it. */}
+        <p className='mt-2 font-mono text-sm text-muted-foreground break-words'>
+          <span aria-hidden>
+            <span className='text-primary'>$</span> ls ~
+          </span>
+          <span className='sr-only'>Pages:</span>
+          <br />
+          {[...navigationItems, { href: '/site', label: 'site' }].map(
+            ({ href, label }) => (
+              <Link key={href} href={href} className={`${mutedLink} mr-4`}>
+                {label}/
+              </Link>
+            ),
+          )}
+        </p>
         <p className='mt-4 text-foreground leading-relaxed'>
           This page doesn&apos;t exist, or it moved.
         </p>

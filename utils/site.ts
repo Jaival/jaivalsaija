@@ -26,6 +26,13 @@ export const navigationItems = [
   { href: '/contactme', label: 'contact' },
 ];
 
+/**
+ * The window event that opens the navbar command line, for buttons outside
+ * the navbar (the footer hint). Here, not in commandBar.tsx: that file loads
+ * on first open only.
+ */
+export const openCommandEvent = 'command-line:open';
+
 /** The pages outside the blog, for the sitemap and the 404's suggestion. */
 export const pagePaths = [
   '/',

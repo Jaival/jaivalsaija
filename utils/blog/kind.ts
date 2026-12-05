@@ -33,11 +33,14 @@ export const kindLabel = (kind: PostKind) => labels[kind];
  */
 export const calendarDay = (date: string) => new Date(`${date}T00:00:00Z`);
 
-/** '2026-10-22' -> '22 Oct 2026'. */
-export const formatPostDate = (date: string) =>
+/**
+ * '2026-10-22' -> '22 Oct 2026'. `{ year: false }` -> '22 Oct', for a list
+ * already grouped by year.
+ */
+export const formatPostDate = (date: string, { year = true } = {}) =>
   calendarDay(date).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
-    year: 'numeric',
+    year: year ? 'numeric' : undefined,
     timeZone: 'UTC',
   });

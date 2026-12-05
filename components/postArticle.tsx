@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CommitRail } from '@/components/backToTop';
 import PostCover from '@/components/postCover';
-import PostMeta from '@/components/postMeta';
+import { PostByline, PostKicker } from '@/components/postMeta';
 import { mutedLink } from '@/utils/buttons';
 import type { Post } from '@/utils/blog';
 import { blogPath } from '@/utils/blog/paths';
@@ -38,22 +38,25 @@ export default function PostArticle({
             <Chevron dir='left' /> all posts
           </Link>
 
+          {/* Editorial header: kicker, big title, the summary as a deck,
+              then the byline between rules. */}
           <header className='mb-10'>
-            <div>
-              <PostMeta {...post} />
-              <h1
-                id={TITLE_ID}
-                tabIndex={-1}
-                className='mt-3 outline-none text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1] text-foreground text-balance'
-              >
-                {post.title}
-              </h1>
-            </div>
+            <PostKicker {...post} />
+            <h1
+              id={TITLE_ID}
+              tabIndex={-1}
+              className='mt-5 outline-none text-4xl md:text-6xl font-semibold leading-[1.0] tracking-[-0.03em] text-foreground text-balance'
+            >
+              {post.title}
+            </h1>
             {post.type === 'post' && (
-              <p className='mt-5 text-lg md:text-xl leading-relaxed text-muted-foreground text-pretty'>
+              <p className='mt-6 text-xl md:text-2xl leading-snug text-muted-foreground text-pretty'>
                 {post.summary}
               </p>
             )}
+            <div className='mt-8'>
+              <PostByline {...post} />
+            </div>
             {versions && <div className='mt-6'>{versions}</div>}
           </header>
 
@@ -67,7 +70,8 @@ export default function PostArticle({
             </div>
           )}
 
-          <div>
+          {/* Drop cap on the first paragraph. */}
+          <div className='[&>p:first-of-type]:first-letter:float-left [&>p:first-of-type]:first-letter:mr-2 [&>p:first-of-type]:first-letter:text-6xl [&>p:first-of-type]:first-letter:font-semibold [&>p:first-of-type]:first-letter:leading-[0.85] [&>p:first-of-type]:first-letter:text-primary'>
             <Content />
           </div>
 

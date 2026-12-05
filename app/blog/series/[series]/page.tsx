@@ -85,7 +85,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
     });
   }
 
-  // Above the fold: the CSS entrance, as on the post page.
+  // Editorial, like the post page: kicker, big title, description as deck.
   return (
     <section className='min-h-svh pt-10 md:pt-16 pb-20'>
       <div className='max-w-4xl mx-auto px-4 md:px-8'>
@@ -93,31 +93,30 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           <Chevron dir='left' /> all posts
         </Link>
 
-        <div>
-          <SectionLabel as='h1'>{title}</SectionLabel>
-        </div>
-
-        <div>
-          <p className='text-lg md:text-xl text-foreground leading-relaxed text-pretty'>
+        <div className='max-w-3xl'>
+          <p className='font-mono text-sm uppercase tracking-[0.12em] text-muted-foreground'>
+            Series · {parts.length} {parts.length === 1 ? 'part' : 'parts'}
+          </p>
+          <h1 className='mt-5 text-4xl md:text-6xl font-semibold leading-[1.0] tracking-[-0.03em] text-foreground text-balance'>
+            {title}
+          </h1>
+          <p className='mt-6 text-xl md:text-2xl leading-snug text-muted-foreground text-pretty'>
             {description}
           </p>
-          {rows.length > 0 && (
-            <Rows labelWidth='8rem' rows={rows} className='mt-6' />
-          )}
         </div>
+        {rows.length > 0 && (
+          <Rows labelWidth='8rem' rows={rows} className='mt-8' />
+        )}
 
-        <section className='mt-12'>
-          <div>
-            <SectionLabel
-              command={`ls ${id}/`}
-              count={parts.length}
-              className='mb-1'
-            >
-              parts
-            </SectionLabel>
-          </div>
-          {/* Newest part first, like the blog; parts keep their numbers. */}
-          <PostRows posts={parts.toReversed()} inSeries />
+        <section className='mt-14'>
+          <SectionLabel command={`ls ${id}/`} count={parts.length}>
+            parts
+          </SectionLabel>
+          {/* Newest part first, like the blog; the number is the part. */}
+          <PostRows
+            posts={parts.toReversed()}
+            number={post => post.seriesPart ?? 0}
+          />
         </section>
       </div>
     </section>

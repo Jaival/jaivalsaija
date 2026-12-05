@@ -41,15 +41,15 @@ All six follow-up ideas, in this order:
 
 1. **Footer status line + command hint** (`feat/footer-status`). The footer already had the build
    line (`~/.build <sha> · <day> · how it ships`); it gains the branch (`main@<sha>`) and a
-   `ctrl k  command line` button that opens the command bar (window event `command-line:open`).
-   The key hint hides on touch screens.
+   `ctrl k  command line` button that opens the command bar (window event `command-line:open`). The
+   key hint hides on touch screens.
 2. **404 as a shell.** It already printed `cd: <path>: no such file or directory` and
    `did you mean`; it gains `$ ls ~` with every page as a link.
-3. **Blog redesign: Editorial** (`plans/mockups/design-directions.html`, "A · Editorial"), tried
-   in a throwaway `/blog-lab`. Picked: **E2** for the list (big headline, lead story, series rows,
-   numbered archive by year, section labels stay shell commands from step B) and **E3** for the
-   post page (kicker, big title, summary as deck, byline rule, drop cap). Keep all of it. Current
-   theme colours, not the mockup's paper palette. Needs #90 (`SectionLabel command`).
+3. **Blog redesign: Editorial** (`plans/mockups/design-directions.html`, "A · Editorial"), tried in
+   a throwaway `/blog-lab`. Picked: **E2** for the list (big headline, lead story, series rows,
+   numbered archive by year, section labels stay shell commands from step B) and **E3** for the post
+   page (kicker, big title, summary as deck, byline rule, drop cap). Keep all of it. Current theme
+   colours, not the mockup's paper palette. Needs #90 (`SectionLabel command`).
 4. **Blog in the command bar:** `ls blog`, `cd blog/<slug>` with tab, `tail blog`.
 5. **Reading progress in the prompt** on posts: `~/blog/<slug> 42%`, text only.
 6. **Copy button on code blocks**, styled as a `$` prompt.

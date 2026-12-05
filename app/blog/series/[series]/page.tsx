@@ -108,7 +108,11 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
 
         <section className='mt-12'>
           <div>
-            <SectionLabel count={parts.length} className='mb-1'>
+            <SectionLabel
+              command={`ls ${id}/`}
+              count={parts.length}
+              className='mb-1'
+            >
               parts
             </SectionLabel>
           </div>

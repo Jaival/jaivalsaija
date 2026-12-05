@@ -52,7 +52,7 @@ export default async function PipelineCards() {
   return (
     // scroll-mt: the hero's `pipelines ↓` jump lands below the sticky navbar.
     <section id='pipelines' className='mt-14 scroll-mt-28'>
-      <SectionLabel>pipelines</SectionLabel>
+      <SectionLabel command='gh run list --limit 3'>pipelines</SectionLabel>
       <ul>
         {projects.map(project => (
           <li key={project.title} className='border-t border-border'>

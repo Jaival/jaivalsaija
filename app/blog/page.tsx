@@ -66,7 +66,9 @@ export default async function BlogPage() {
 
         {seriesIds.length > 0 && (
           <section className='mt-12'>
-            <SectionLabel count={seriesIds.length}>series</SectionLabel>
+            <SectionLabel command='ls series/' count={seriesIds.length}>
+              series
+            </SectionLabel>
             <Rows
               labelWidth='10rem'
               rows={seriesIds.map(id => ({
@@ -95,7 +97,11 @@ export default async function BlogPage() {
 
         <section className='mt-12'>
           <div>
-            <SectionLabel count={posts.length} className='mb-1'>
+            <SectionLabel
+              command='ls posts/'
+              count={posts.length}
+              className='mb-1'
+            >
               all posts
             </SectionLabel>
           </div>

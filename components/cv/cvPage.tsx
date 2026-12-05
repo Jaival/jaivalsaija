@@ -26,7 +26,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   // heading below the sticky navbar.
   return (
     <section id={title} className='mt-12 scroll-mt-28'>
-      <SectionLabel>{title}</SectionLabel>
+      <SectionLabel command={`cat cv/${title}.md`}>{title}</SectionLabel>
       {children}
     </section>
   );

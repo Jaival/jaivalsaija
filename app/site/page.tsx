@@ -50,7 +50,9 @@ export default async function SitePage() {
 
         {ci && (
           <section className='mt-12'>
-            <SectionLabel>status</SectionLabel>
+            <SectionLabel command='gh run list --branch main'>
+              status
+            </SectionLabel>
             <Rows
               labelWidth='8rem'
               rows={[
@@ -82,7 +84,9 @@ export default async function SitePage() {
         )}
 
         <section className='mt-12'>
-          <SectionLabel>on every pull request</SectionLabel>
+          <SectionLabel command='ls .github/workflows'>
+            on every pull request
+          </SectionLabel>
           <Rows
             labelWidth='8rem'
             rows={[
@@ -118,7 +122,7 @@ export default async function SitePage() {
         </section>
 
         <section className='mt-12'>
-          <SectionLabel>what the tests check</SectionLabel>
+          <SectionLabel command='bun test'>what the tests check</SectionLabel>
           <Rows
             labelWidth='8rem'
             rows={[
@@ -153,7 +157,7 @@ export default async function SitePage() {
         </section>
 
         <section className='mt-12'>
-          <SectionLabel>deploy</SectionLabel>
+          <SectionLabel command='git push origin main'>deploy</SectionLabel>
           <Rows
             labelWidth='8rem'
             rows={[

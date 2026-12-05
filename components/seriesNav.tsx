@@ -26,7 +26,11 @@ export default function SeriesNav({
   return (
     <section className='mt-16'>
       <nav aria-label={`${title} series`}>
-        <SectionLabel count={parts.length} className='mb-2 lowercase'>
+        <SectionLabel
+          command={`ls ${seriesId}/`}
+          count={parts.length}
+          className='mb-2 lowercase'
+        >
           {title}
         </SectionLabel>
 

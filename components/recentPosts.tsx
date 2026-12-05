@@ -29,7 +29,7 @@ export default async function RecentPosts() {
 
   return (
     <section className='mt-12'>
-      <SectionLabel>git log</SectionLabel>
+      <SectionLabel command='git log --oneline -3'>git log</SectionLabel>
       <ul>
         {posts.map(post => {
           const kind = kindLabel(postKind(post)).toLowerCase();

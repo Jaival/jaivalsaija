@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE · about / experience / contact</title>
+<style>
+@font-face { font-family: 'Atkinson'; src: url('../../../app/fonts/AtkinsonHyperlegibleNext-Latin-VF.woff2') format('woff2'); font-weight: 200 800; }
+@font-face { font-family: 'Obel'; src: url('../../../app/fonts/ObelMono-Latin-VF.woff2') format('woff2'); font-weight: 100 900; }
+:root {
+  --bg:#faf8f3; --fg:#1a1917; --mfg:#55524b; --muted:#f2efe7; --border:#e5e0d6; --primary:#9a5b00; --success:#2a7448; --danger:#a33a2a;
+}
+html.dark { --bg:#121211; --fg:#edeae3; --mfg:#b5b1a8; --muted:#1a1a18; --border:#262522; --primary:#e9a23b; --success:#7fc08a; --danger:#e58a75; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--fg); font-family: 'Atkinson', system-ui, sans-serif; line-height: 1.6; }
+.mono { font-family: 'Obel', ui-monospace, monospace; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
+a:hover { color: var(--primary); text-decoration-color: var(--primary); }
+
+/* picker */
+.picker { position: sticky; top: 0; z-index: 10; background: var(--muted); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font: 13px 'Obel', monospace; }
+.picker b { color: var(--danger); letter-spacing: .1em; }
+.picker .grp { display: flex; gap: 4px; }
+.picker button { font: inherit; background: transparent; color: var(--mfg); border: 1px solid var(--border); border-radius: 4px; padding: 3px 9px; cursor: pointer; }
+.picker button[aria-pressed="true"] { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+.note { max-width: 56rem; margin: 18px auto 0; padding: 0 32px; font: 13px/1.6 'Obel', monospace; color: var(--mfg); }
+.note strong { color: var(--fg); font-weight: 500; }
+
+/* fake navbar */
+.nav { max-width: 56rem; margin: 0 auto; padding: 18px 32px; display: flex; justify-content: space-between; font: 14px 'Obel', monospace; color: var(--mfg); border-bottom: 1px solid var(--border); }
+.nav span:first-child { color: var(--fg); }
+.nav .p { color: var(--primary); }
+
+.page { display: none; }
+.page.on { display: block; }
+.wrap { max-width: 56rem; margin: 0 auto; padding: 56px 32px 96px; }
+.kicker { font: 14px 'Obel', monospace; text-transform: uppercase; letter-spacing: .12em; color: var(--mfg); }
+.label { font: 14px 'Obel', monospace; color: var(--mfg); margin-bottom: 14px; display: flex; gap: 10px; }
+.label .p { color: var(--primary); }
+.rule { border-top: 1px solid var(--border); }
+h1.big { margin-top: 24px; font-size: clamp(44px, 7vw, 72px); font-weight: 600; line-height: .95; letter-spacing: -.035em; text-wrap: balance; }
+h1.big .p, .p { color: var(--primary); }
+.deck { font-size: 19px; line-height: 1.6; text-wrap: pretty; }
+.muted { color: var(--mfg); }
+.facts { border-left: 1px solid var(--border); padding-left: 16px; font: 14px/1.9 'Obel', monospace; color: var(--mfg); }
+.facts dt { display: inline; color: var(--fg); } .facts dd { display: inline; }
+.facts div { display: block; }
+.two { display: grid; gap: 32px; grid-template-columns: 1.4fr 1fr; margin-top: 32px; }
+section.s { margin-top: 56px; }
+@media (max-width: 700px) { .two { grid-template-columns: 1fr; } .wrap { padding: 36px 18px 72px; } .nav, .note { padding-left: 18px; padding-right: 18px; } }
+
+/* ---------- A: Editorial ---------- */
+.A-story p { margin-top: 16px; font-size: 17px; line-height: 1.7; }
+.A-story.first p:first-child::first-letter { float: left; font-size: 4.2em; line-height: .82; font-weight: 600; padding: 6px 10px 0 0; color: var(--primary); }
+.A-pull { margin: 36px 0; padding: 20px 0; border-top: 2px solid var(--fg); border-bottom: 1px solid var(--border); display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: baseline; }
+.A-pull .n { font-size: 64px; font-weight: 600; letter-spacing: -.04em; line-height: 1; color: var(--primary); }
+.A-pull p { font-size: 18px; }
+.A-role { display: grid; grid-template-columns: 3rem minmax(0,1fr); gap: 0 16px; padding: 28px 0; border-top: 1px solid var(--border); }
+.A-role .idx { font: 14px 'Obel', monospace; color: var(--primary); padding-top: 10px; }
+.A-role h3 { font-size: clamp(28px, 4vw, 40px); font-weight: 600; line-height: 1.05; letter-spacing: -.02em; }
+.A-role .meta { margin-top: 8px; }
+.A-role .ctx { margin-top: 12px; font-size: 18px; color: var(--mfg); max-width: 40rem; }
+.A-role ul { margin-top: 14px; padding-left: 20px; } .A-role li { margin-top: 6px; } .A-role li::marker { color: var(--primary); }
+.A-mail { display: inline-block; margin-top: 28px; font-size: clamp(30px, 5.5vw, 56px); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; text-decoration-thickness: 2px; text-underline-offset: 10px; word-break: break-all; }
+.A-lines { margin-top: 48px; }
+.A-lines a.row { display: grid; grid-template-columns: 2.5rem 7rem minmax(0,1fr) auto; gap: 16px; padding: 16px 0; border-top: 1px solid var(--border); text-decoration: none; align-items: baseline; }
+.A-lines .row:hover h3 { color: var(--primary); }
+.A-lines .row h3 { font-size: 20px; font-weight: 600; }
+
+/* ---------- B: git log ---------- */
+.B-log { font-family: 'Obel', monospace; }
+.B-c { display: grid; grid-template-columns: 2.2rem minmax(0,1fr); gap: 0 12px; }
+.B-rail { position: relative; }
+.B-rail::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1.5px solid var(--border); }
+.B-rail .dot { position: relative; display: block; margin: 7px auto 0; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 2px solid var(--primary); }
+.B-rail .dot.head { background: var(--primary); }
+.B-rail .dot.side { border-color: var(--mfg); }
+.B-body { padding-bottom: 34px; min-width: 0; }
+.B-head { font-size: 14px; color: var(--mfg); }
+.B-head .h { color: var(--primary); }
+.B-head .ref { color: var(--success); }
+.B-msg { font-family: 'Atkinson', sans-serif; font-size: 22px; font-weight: 600; line-height: 1.25; margin-top: 4px; letter-spacing: -.01em; }
+.B-txt { font-family: 'Atkinson', sans-serif; margin-top: 8px; font-size: 17px; line-height: 1.7; }
+.B-stat { margin-top: 10px; font-size: 13px; color: var(--mfg); }
+.B-stat .add { color: var(--success); } .B-stat .del { color: var(--danger); }
+.B-branch { font-size: 13px; color: var(--mfg); padding: 0 0 22px; }
+.B-form { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.B-form .bar { background: var(--muted); padding: 8px 14px; font: 13px 'Obel', monospace; color: var(--mfg); border-bottom: 1px solid var(--border); }
+.B-form label { display: block; font: 13px 'Obel', monospace; color: var(--mfg); padding: 12px 14px 0; }
+.B-form input, .B-form textarea { width: 100%; background: transparent; border: 0; border-bottom: 1px dashed var(--border); color: var(--fg); font: 16px 'Atkinson', sans-serif; padding: 6px 14px 10px; outline: none; }
+.B-form textarea { min-height: 110px; font-family: 'Obel', monospace; font-size: 14px; resize: vertical; }
+.B-form .hint { font: 13px 'Obel', monospace; color: var(--mfg); padding: 6px 14px; }
+.B-form button { margin: 12px 14px 14px; font: 14px 'Obel', monospace; background: var(--fg); color: var(--bg); border: 0; border-radius: 4px; padding: 8px 14px; cursor: pointer; }
+.B-remotes { font: 15px/2 'Obel', monospace; }
+.B-remotes .r { display: grid; grid-template-columns: 6rem minmax(0,1fr) auto; gap: 12px; border-top: 1px solid var(--border); padding: 4px 0; }
+.B-remotes .r span:last-child { color: var(--mfg); font-size: 13px; }
+
+/* ---------- C: Runbook / on-call ---------- */
+.C-doc { display: grid; grid-template-columns: 11rem minmax(0,1fr); gap: 0 32px; }
+.C-doc > .m { font: 13px/1.6 'Obel', monospace; color: var(--mfg); padding-top: 22px; border-top: 1px solid var(--border); }
+.C-doc > .b { padding-top: 18px; border-top: 1px solid var(--border); padding-bottom: 30px; min-width: 0; }
+.C-doc h2 { font-size: 15px; font-family: 'Obel', monospace; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: var(--mfg); }
+.C-doc .b p { margin-top: 10px; font-size: 17px; line-height: 1.7; }
+.C-metric { font-family: 'Atkinson', sans-serif; font-size: 44px; font-weight: 600; letter-spacing: -.04em; line-height: 1; color: var(--primary); display: block; margin-top: 18px; }
+.C-metric + small { display: block; font: 12px/1.5 'Obel', monospace; color: var(--mfg); margin-top: 4px; }
+.C-tl { margin-top: 8px; font: 15px/1.7 'Obel', monospace; }
+.C-tl div { display: grid; grid-template-columns: 5.5rem minmax(0,1fr); gap: 12px; padding: 5px 0; border-bottom: 1px dashed var(--border); }
+.C-tl span:first-child { color: var(--primary); }
+.C-tl span:last-child { font-family: 'Atkinson', sans-serif; font-size: 16px; }
+.C-sev { display: inline-block; font: 12px 'Obel', monospace; padding: 1px 7px; border: 1px solid currentColor; border-radius: 3px; }
+.C-ok { color: var(--success); }
+.C-status { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border: 1px solid var(--border); border-radius: 6px; margin-top: 32px; }
+.C-status div { padding: 14px 16px; border-left: 1px solid var(--border); }
+.C-status div:first-child { border-left: 0; }
+.C-status b { display: block; font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+.C-status span { font: 12px 'Obel', monospace; text-transform: uppercase; letter-spacing: .1em; color: var(--mfg); }
+.C-esc { margin-top: 10px; }
+.C-esc .step { display: grid; grid-template-columns: 3rem minmax(0,1fr) auto; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--border); }
+.C-esc .step .lvl { font: 14px 'Obel', monospace; color: var(--primary); }
+.C-esc .step h3 { font-size: 20px; font-weight: 600; }
+.C-esc .step .t { font: 13px 'Obel', monospace; color: var(--mfg); }
+@media (max-width: 700px) {
+  .C-doc { grid-template-columns: 1fr; } .C-doc > .m { border-top: 1px solid var(--border); } .C-doc > .b { border-top: 0; padding-top: 4px; }
+  .C-status { grid-template-columns: 1fr; } .C-status div { border-left: 0; border-top: 1px solid var(--border); } .C-status div:first-child { border-top: 0; }
+  .A-lines a.row { grid-template-columns: 2rem minmax(0,1fr); } .A-lines a.row .k, .A-lines a.row .t { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="picker" role="toolbar">
+  <b>PROTOTYPE</b>
+  <div class="grp" data-key="dir"><button data-v="A">A · Editorial</button><button data-v="B">B · git log</button><button data-v="C">C · Runbook</button></div>
+  <div class="grp" data-key="pg"><button data-v="about">about</button><button data-v="exp">experience</button><button data-v="contact">contact</button></div>
+  <div class="grp" data-key="theme"><button data-v="light">light</button><button data-v="dark">dark</button></div>
+</div>
+
+<p class="note" id="note"></p>
+<div class="nav"><span>jaival@saija:<span class="p" id="cwd">~/about</span>$</span><span>home · projects · blog · cv · about · contact</span></div>
+
+<!-- ================= A · EDITORIAL ================= -->
+<div class="page" data-dir="A" data-pg="about"><div class="wrap">
+  <p class="kicker">~/about · 4 years in ops · now in Kaiserslautern</p>
+  <h1 class="big">Boring deployments.<br><span class="p">Servers that stay up.</span></h1>
+  <div class="two">
+    <p class="deck">I'm a DevOps engineer. I like deployments that are boring, and servers that stay up without anyone watching them.</p>
+    <dl class="facts"><div><dt>Now</dt> <dd>M.Sc. · RPTU</dd></div><div><dt>Before</dt> <dd>Maven Infosoft</dd></div><div><dt>Focus</dt> <dd>AWS · CI/CD</dd></div><div><dt>Learning</dt> <dd>kind · Helm</dd></div></dl>
+  </div>
+  <section class="s">
+    <p class="label"><span class="p">$</span> cat story.md</p>
+    <div class="rule"></div>
+    <div class="A-story first">
+      <p>I got into computers at 15, mostly because of games. For a while the plan was to become a game developer. That didn't happen, but the interest stayed, and I ended up in a bachelor's program at Ganpat University that specialized in cloud-based applications.</p>
+      <p>Cloud is the part that held me. I wanted to know how it worked underneath and what actually happens when something goes down. I finished with a CGPA of 8.67, in the top 10% of my class.</p>
+      <p>My first job was at Maven Infosoft, running AWS for a .NET CMS product across dev, stage and production. I was usually the only infrastructure person there, so alerts came to me first.</p>
+    </div>
+    <div class="A-pull"><span class="n">~90%</span><p>less storage cost on two service databases, after moving them off 100 GB of Provisioned IOPS in my first cost review.</p></div>
+    <div class="A-story"><p style="margin-top:0">Now I'm at RPTU in Kaiserslautern for my Master's, on distributed systems and network security. Next to it I build small apps with CI on every change…</p></div>
+  </section>
+</div></div>
+
+<div class="page" data-dir="A" data-pg="exp"><div class="wrap">
+  <p class="kicker">~/cv/experience · 3 entries · 2020 → 2023</p>
+  <h1 class="big">Where I've worked.<br><span class="p">And what I fixed.</span></h1>
+  <div class="two">
+    <p class="deck">One DevOps job, one internship and a planned break to move to Germany. Each with the numbers I can stand behind.</p>
+    <dl class="facts"><div><dt>Incidents</dt> <dd>50+ in 6 months</dd></div><div><dt>Onboarding</dt> <dd>−30%</dd></div><div><dt>Servers</dt> <dd>7 EC2, 3 envs</dd></div><div><dt>PDF</dt> <dd><a href="#">cv.pdf</a></dd></div></dl>
+  </div>
+  <section class="s">
+    <p class="label"><span class="p">$</span> ls experience/</p>
+    <article class="A-role"><span class="idx">03</span><div>
+      <p class="kicker">04/2022 – 09/2023 · break</p>
+      <h3>Career break</h3>
+      <p class="ctx">Master's preparation and relocation to Germany.</p>
+      <ul><li>Took the GRE for M.Sc. admission.</li><li>Passed the Goethe-Institut German A1 exam (03/2023).</li></ul>
+    </div></article>
+    <article class="A-role"><span class="idx">02</span><div>
+      <p class="kicker">06/2021 – 03/2022 · Ahmedabad</p>
+      <h3>Junior DevOps Engineer</h3>
+      <p class="meta muted mono" style="font-size:14px">Maven Infosoft Pvt. Ltd.</p>
+      <p class="ctx">IT services company (~10 staff). AWS for a .NET school-management CMS used by 3–4 schools: 7 EC2 servers across Dev, Stage and Production.</p>
+      <ul>
+        <li>Resolved 50+ production incidents in the first six months, most within 1 hour.</li>
+        <li>Wrote the deployment runbooks from scratch: onboarding time down 30%, maintenance down 20%.</li>
+        <li>Used CloudWatch alarms to catch 8–10 problems before customers noticed.</li>
+      </ul>
+    </div></article>
+    <article class="A-role"><span class="idx">01</span><div>
+      <p class="kicker">01/2020 – 06/2020 · internship</p>
+      <h3>Junior Developer Intern</h3>
+      <p class="meta muted mono" style="font-size:14px">Apexa Information System</p>
+      <ul><li>Built and shipped a cross-platform Flutter task manager with a real-time Firebase backend.</li></ul>
+    </div></article>
+  </section>
+</div></div>
+
+<div class="page" data-dir="A" data-pg="contact"><div class="wrap">
+  <p class="kicker">~/contact · reply within a day · Kaiserslautern</p>
+  <h1 class="big">Write to me.<br><span class="p">I do answer.</span></h1>
+  <a class="A-mail" href="#">saijajaival@gmail.com</a>
+  <p class="deck muted" style="margin-top:20px;max-width:38rem">Mail reaches me fastest, usually within a day. I'm looking for a working student or junior role in DevOps, cloud or platform, anywhere in Germany.</p>
+  <div class="A-lines">
+    <p class="label"><span class="p">$</span> ls links/</p>
+    <a class="row" href="#"><span class="mono p">A</span><span class="mono muted k">linkedin</span><h3>in/jaivalsaija</h3><span class="mono muted t">↗</span></a>
+    <a class="row" href="#"><span class="mono p">B</span><span class="mono muted k">github</span><h3>Jaival</h3><span class="mono muted t">↗</span></a>
+    <a class="row" href="#"><span class="mono p">C</span><span class="mono muted k">cv</span><h3>Jaival_Saija_CV.pdf</h3><span class="mono muted t">2 pages ↓</span></a>
+    <div class="rule"></div>
+  </div>
+  <section class="s"><p class="label"><span class="p">$</span> mail --compose</p><div class="rule"></div><p class="muted" style="padding-top:16px">[ current contact form, restyled with rules instead of boxes ]</p></section>
+</div></div>
+
+<!-- ================= B · GIT LOG ================= -->
+<div class="page" data-dir="B" data-pg="about"><div class="wrap">
+  <p class="kicker">~/about · git log --reverse story.md</p>
+  <h1 class="big">How I got here,<br><span class="p">one commit at a time.</span></h1>
+  <p class="deck" style="margin-top:28px;max-width:40rem">I'm a DevOps engineer. I like deployments that are boring, and servers that stay up without anyone watching them.</p>
+  <section class="s B-log">
+    <div class="B-c"><div class="B-rail"><span class="dot"></span></div><div class="B-body">
+      <p class="B-head"><span class="h">a1f03c2</span> · 2014 · age 15</p>
+      <p class="B-msg">init: computers, mostly because of games</p>
+      <p class="B-txt">For a while the plan was to become a game developer. That didn't happen, but the interest stayed.</p>
+    </div></div>
+    <div class="B-c"><div class="B-rail"><span class="dot"></span></div><div class="B-body">
+      <p class="B-head"><span class="h">7c2e9b1</span> · 2017 → 2021 · Ganpat University</p>
+      <p class="B-msg">feat: cloud is the part that held me</p>
+      <p class="B-txt">I wanted to know what actually happens when something goes down. CGPA 8.67, top 10% of my class; on my final project I handled the infrastructure, the CI/CD and the database choice.</p>
+    </div></div>
+    <div class="B-c"><div class="B-rail"><span class="dot"></span></div><div class="B-body">
+      <p class="B-head"><span class="h">e44d0a8</span> · 2021 · Maven Infosoft</p>
+      <p class="B-msg">fix: 50 incidents in six months, alone on call</p>
+      <p class="B-txt">Running AWS for a .NET CMS across dev, stage and production. Most incidents were solved by reading logs and untangling networking.</p>
+      <p class="B-stat">runbooks/ <span class="add">+12 files</span> · sop/ <span class="add">+4</span> <span class="del">−4</span></p>
+    </div></div>
+    <div class="B-c"><div class="B-rail"><span class="dot"></span></div><div class="B-body">
+      <p class="B-head"><span class="h">0b9f5e3</span> · 2021 · cost review</p>
+      <p class="B-msg">perf: io1 → gp2, storage cost −90%</p>
+      <p class="B-txt">Two service databases on 100 GB of Provisioned IOPS cost more than the main database. Later I moved both to Aurora Serverless v1.</p>
+    </div></div>
+    <div class="B-c"><div class="B-rail"><span class="dot head"></span></div><div class="B-body">
+      <p class="B-head"><span class="h">HEAD</span> → <span class="ref">main</span> · 2023 → now · RPTU Kaiserslautern</p>
+      <p class="B-msg">feat: Master's, distributed systems, a kind cluster</p>
+      <p class="B-txt">Network security courses, small apps with CI on every change, jobhunt-agent running my job search daily, and Helm, Prometheus and Argo CD next.</p>
+    </div></div>
+  </section>
+</div></div>
+
+<div class="page" data-dir="B" data-pg="exp"><div class="wrap">
+  <p class="kicker">~/cv · git log --graph --all</p>
+  <h1 class="big">Work history,<br><span class="p">as a graph.</span></h1>
+  <p class="deck muted" style="margin-top:24px;max-width:40rem">Jobs are commits on main. The break to move to Germany is its own branch, merged back into the Master's.</p>
+  <section class="s B-log">
+    <div class="B-c"><div class="B-rail"><span class="dot head"></span></div><div class="B-body">
+      <p class="B-head"><span class="h">HEAD</span> → <span class="ref">main</span> · 10/2023 – present</p>
+      <p class="B-msg">M.Sc. Computer Science · RPTU Kaiserslautern</p>
+      <p class="B-txt">Distributed systems, network security. Seminar paper on deniable messaging (03/2026).</p>
+    </div></div>
+    <div class="B-c"><div class="B-rail"><span class="dot side"></span></div><div class="B-body">
+      <p class="B-head"><span class="h">merge</span> <span class="ref">break/germany</span> · 04/2022 – 09/2023</p>
+      <p class="B-msg">Career break: Master's prep and relocation</p>
+      <p class="B-txt">GRE for admission. Goethe-Institut German A1 (03/2023).</p>
+    </div></div>
+    <div class="B-c"><div class="B-rail"><span class="dot"></span></div><div class="B-body">
+      <p class="B-head"><span class="h">e44d0a8</span> · 06/2021 – 03/2022 · Ahmedabad</p>
+      <p class="B-msg">Junior DevOps Engineer · Maven Infosoft</p>
+      <p class="B-txt">AWS for a .NET school-management CMS: 7 EC2 servers across Dev, Stage and Production.</p>
+      <ul class="B-txt" style="padding-left:20px">
+        <li>50+ production incidents in six months, most within 1 hour.</li>
+        <li>Least-privilege IAM and a segmented VPC for all three environments.</li>
+        <li>Runbooks from scratch: onboarding −30%, maintenance −20%.</li>
+      </ul>
+      <p class="B-stat">incidents <span class="add">50+ resolved</span> · alarms <span class="add">8–10 caught early</span> · team <span class="add">7 trained in Docker</span></p>
+    </div></div>
+    <div class="B-c"><div class="B-rail"><span class="dot"></span></div><div class="B-body">
+      <p class="B-head"><span class="h">5a1c7d0</span> · 01/2020 – 06/2020 · internship</p>
+      <p class="B-msg">Junior Developer Intern · Apexa Information System</p>
+      <p class="B-txt">Flutter task manager with a real-time Firebase backend, deployed on Firebase Hosting.</p>
+    </div></div>
+    <div class="B-c"><div class="B-rail"><span class="dot"></span></div><div class="B-body" style="padding-bottom:0">
+      <p class="B-head"><span class="h">7c2e9b1</span> · 08/2017 – 05/2021</p>
+      <p class="B-msg">B.Tech CSE · Ganpat University</p>
+      <p class="B-txt">Cloud-based applications. CGPA 8.67 / 10, top 10%.</p>
+    </div></div>
+  </section>
+</div></div>
+
+<div class="page" data-dir="B" data-pg="contact"><div class="wrap">
+  <p class="kicker">~/contact · git remote -v</p>
+  <h1 class="big">Open a PR<br><span class="p">to my inbox.</span></h1>
+  <p class="deck muted" style="margin-top:24px;max-width:40rem">Mail reaches me fastest and I do answer, usually within a day. LinkedIn works too.</p>
+  <div class="two" style="margin-top:44px">
+    <div class="B-form">
+      <p class="bar">$ git commit — message to Jaival</p>
+      <label for="b1">user.name</label><input id="b1" placeholder="Your name">
+      <label for="b2">user.email</label><input id="b2" placeholder="you@company.de">
+      <label for="b3">message</label><textarea id="b3" placeholder="Subject line&#10;&#10;Body: the role, the team, what you need."></textarea>
+      <p class="hint"># Lines starting with # are ignored.</p>
+      <button>git push ↵</button>
+    </div>
+    <div class="B-remotes">
+      <p class="label"><span class="p">$</span> git remote -v</p>
+      <div class="r"><span class="muted">mail</span><a href="#">saijajaival@gmail.com</a><span>(fetch)</span></div>
+      <div class="r"><span class="muted">linkedin</span><a href="#">in/jaivalsaija</a><span>(fetch)</span></div>
+      <div class="r"><span class="muted">github</span><a href="#">Jaival</a><span>(fetch)</span></div>
+      <div class="r"><span class="muted">cv</span><a href="#">cv.pdf</a><span>(pull)</span></div>
+      <div class="rule"></div>
+      <p class="muted" style="font-size:13px;margin-top:14px">origin: Kaiserslautern · willing to relocate within Germany</p>
+    </div>
+  </div>
+</div></div>
+
+<!-- ================= C · RUNBOOK ================= -->
+<div class="page" data-dir="C" data-pg="about"><div class="wrap">
+  <p class="kicker">~/about · RB-001 · last reviewed 12/2026</p>
+  <h1 class="big">Runbook:<br><span class="p">Jaival Saija.</span></h1>
+  <div class="C-status">
+    <div><span>status</span><b class="C-ok">● available</b></div>
+    <div><span>role</span><b>DevOps</b></div>
+    <div><span>region</span><b>de · RLP</b></div>
+  </div>
+  <section class="s C-doc">
+    <div class="m">§1<br>summary</div>
+    <div class="b"><h2>Summary</h2><p>I'm a DevOps engineer. I like deployments that are boring, and servers that stay up without anyone watching them.</p></div>
+    <div class="m">§2<br>timeline</div>
+    <div class="b"><h2>Timeline</h2>
+      <div class="C-tl">
+        <div><span>2014</span><span>Into computers at 15, because of games.</span></div>
+        <div><span>2017</span><span>B.Tech at Ganpat, cloud-based applications. Top 10%.</span></div>
+        <div><span>2021</span><span>Maven Infosoft: alone on AWS for dev, stage, prod.</span></div>
+        <div><span>2023</span><span>Moved to Germany. M.Sc. at RPTU Kaiserslautern.</span></div>
+        <div><span>now</span><span>kind cluster, Helm next. jobhunt-agent runs daily.</span></div>
+      </div>
+    </div>
+    <div class="m">§3<br>incident history<span class="C-metric">50+</span><small>incidents in 6 months</small><span class="C-metric">−90%</span><small>storage cost, 2 DBs</small></div>
+    <div class="b"><h2>Incident history</h2>
+      <p>I was usually the only infrastructure person, so alerts came to me first. Most were solved by reading logs and untangling networking. After the bad ones we sat down with the developers and found the root cause, so the same bug would not come back a month later.</p>
+      <p>In a cost review after my first month, I found two service databases on 100 GB of Provisioned IOPS (io1) storage. Moving them to gp2 cut their storage cost by about 90%.</p>
+    </div>
+  </section>
+</div></div>
+
+<div class="page" data-dir="C" data-pg="exp"><div class="wrap">
+  <p class="kicker">~/cv · post-incident reviews of a career</p>
+  <h1 class="big">Experience,<br><span class="p">with the numbers.</span></h1>
+  <section class="s C-doc">
+    <div class="m">06/2021 – 03/2022<br>Ahmedabad<span class="C-metric">50+</span><small>incidents resolved, most &lt; 1 h</small><span class="C-metric">−30%</span><small>onboarding time</small><span class="C-metric">7</span><small>teammates trained in Docker</small></div>
+    <div class="b"><span class="C-sev C-ok">sev: shipped</span>
+      <h3 style="font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:8px">Junior DevOps Engineer</h3>
+      <p class="mono muted" style="font-size:14px;margin-top:2px">Maven Infosoft Pvt. Ltd.</p>
+      <p><b>Context.</b> IT services company (~10 staff). AWS for a .NET school-management CMS: 7 EC2 servers across Dev, Stage and Production.</p>
+      <p><b>Actions.</b> Least-privilege IAM, a segmented VPC, CloudWatch alarms, GitHub Actions deploy pipelines for 2 products.</p>
+      <p><b>Follow-up.</b> Monthly post-mortems, 4–6 incidents each; added health checks and a Python cron alert for down services.</p>
+    </div>
+    <div class="m">04/2022 – 09/2023<br>planned</div>
+    <div class="b"><span class="C-sev muted">maintenance window</span>
+      <h3 style="font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:8px">Career break</h3>
+      <p>Master's preparation and relocation to Germany. GRE; Goethe-Institut German A1 (03/2023).</p>
+    </div>
+    <div class="m">01/2020 – 06/2020<br>internship<span class="C-metric">1</span><small>app shipped</small></div>
+    <div class="b"><span class="C-sev C-ok">sev: shipped</span>
+      <h3 style="font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:8px">Junior Developer Intern</h3>
+      <p class="mono muted" style="font-size:14px;margin-top:2px">Apexa Information System</p>
+      <p>Flutter task manager with a real-time Firebase backend; designed the data model, deployed on Firebase Hosting.</p>
+    </div>
+  </section>
+</div></div>
+
+<div class="page" data-dir="C" data-pg="contact"><div class="wrap">
+  <p class="kicker">~/contact · escalation policy</p>
+  <h1 class="big">Paging<br><span class="p">Jaival.</span></h1>
+  <div class="C-status">
+    <div><span>reply SLA</span><b>&lt; 24 h</b></div>
+    <div><span>hours</span><b>20 h/wk</b></div>
+    <div><span>start</span><b class="C-ok">now</b></div>
+  </div>
+  <section class="s">
+    <p class="label"><span class="p">$</span> cat escalation.yaml</p>
+    <div class="C-esc">
+      <div class="step"><span class="lvl">L1</span><div><h3><a href="#">saijajaival@gmail.com</a></h3><p class="muted" style="font-size:15px">Fastest. Usually answered the same day.</p></div><span class="t">&lt; 24 h</span></div>
+      <div class="step"><span class="lvl">L2</span><div><h3><a href="#">LinkedIn · in/jaivalsaija</a></h3><p class="muted" style="font-size:15px">If that's easier for you.</p></div><span class="t">1–2 days</span></div>
+      <div class="step"><span class="lvl">L3</span><div><h3><a href="#">GitHub · Jaival</a></h3><p class="muted" style="font-size:15px">Read the code first, if you like.</p></div><span class="t">async</span></div>
+      <div class="rule"></div>
+    </div>
+  </section>
+  <section class="s"><p class="label"><span class="p">$</span> page --compose</p><div class="rule"></div><p class="muted" style="padding-top:16px">[ contact form, framed as a page: "summary", "details", "who to call back" ]</p></section>
+</div></div>
+
+<script>
+const state = { dir: 'A', pg: 'about', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' };
+const notes = {
+  A: '<strong>A · Editorial.</strong> Same system as /blog: kicker, two-line headline, facts dl, drop cap, lettered rows. Signature: one huge real number (pull stat) per page. Gives up: little new; reads as "the blog, again".',
+  B: '<strong>B · git log.</strong> Story and jobs become commits on a rail; the break is a merged branch; contact is git commit + git remote -v. Signature: the commit rail. Gives up: risk of gimmick; commit-message headings are harder to skim for non-devs.',
+  C: '<strong>C · Runbook.</strong> Pages read like ops docs: margin column with big metrics, status strip, escalation policy (L1 mail → L3 GitHub). Signature: metrics in the margin. Gives up: denser; the margin column collapses on phones.'
+};
+const cwd = { about: '~/about', exp: '~/cv', contact: '~/contact' };
+function render() {
+  document.documentElement.classList.toggle('dark', state.theme === 'dark');
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.dataset.dir === state.dir && p.dataset.pg === state.pg));
+  document.querySelectorAll('.grp').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(state[g.dataset.key] === b.dataset.v))));
+  document.getElementById('note').innerHTML = notes[state.dir];
+  document.getElementById('cwd').textContent = cwd[state.pg];
+}
+document.querySelectorAll('.grp').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state[g.dataset.key] = b.dataset.v; render(); } }));
+render();
+</script>
+</body>
+</html>

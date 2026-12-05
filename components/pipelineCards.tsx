@@ -2,59 +2,23 @@ import { mutedLink } from '@/utils/buttons';
 import Chevron from '@/components/chevron';
 import Link from 'next/link';
 import { SectionLabel } from '@/components/pipeline';
-import { getBlog } from '@/utils/blog';
-import userData from '@/utils/data';
-import { getCi } from '@/utils/github';
+import StatusText from '@/components/statusText';
+import { getProjects } from '@/utils/projects';
 
 const SHOWN = 3;
 
-const statusStyle = {
-  ok: 'text-success',
-  fail: 'text-destructive',
-  wip: 'text-muted-foreground',
-};
-const statusMark = { ok: '✓', fail: '✗', wip: '○' };
-
 /**
  * Home "pipelines": the first projects of /projects as ruled rows, each with
- * a status: the newest release from the blog for a project with a
- * releaseSeries, else its live CI result on main, else the one set by hand
- * in utils/data.ts.
- * Reorder the projects there and home follows.
+ * its live status (see utils/projects.ts). Reorder the projects in
+ * utils/data.ts and home follows.
  */
 export default async function PipelineCards() {
-  const blog = await getBlog();
-  const projects = await Promise.all(
-    userData.projects.slice(0, SHOWN).map(async project => {
-      // Parts are oldest first, so the last one with a release is the newest.
-      const release =
-        project.releaseSeries &&
-        blog.series(project.releaseSeries).findLast(part => part.release)
-          ?.release;
-      if (release) {
-        return {
-          ...project,
-          status: { label: `v${release} released`, state: 'ok' as const },
-        };
-      }
-      const ci = project.githubUrl && (await getCi(project.githubUrl));
-      if (ci) {
-        return {
-          ...project,
-          status: ci.passing
-            ? { label: 'ci passing', state: 'ok' as const }
-            : { label: 'ci failing', state: 'fail' as const },
-        };
-      }
-      return project;
-    }),
-  );
+  const projects = (await getProjects()).slice(0, SHOWN);
   return (
-    // scroll-mt: the hero's `pipelines ↓` jump lands below the sticky navbar.
     <section id='pipelines' className='mt-14 scroll-mt-28'>
       <SectionLabel command='gh run list --limit 3'>pipelines</SectionLabel>
       <ul>
-        {projects.map(project => (
+        {projects.map(({ project, status }) => (
           <li key={project.title} className='border-t border-border'>
             <a
               href={project.githubUrl ?? '/projects'}
@@ -71,21 +35,16 @@ export default async function PipelineCards() {
                   · {project.stack.slice(0, 3).join(', ')}
                 </span>
               </h3>
-              {project.status && (
-                <p
-                  className={`shrink-0 font-mono text-sm ${statusStyle[project.status.state]}`}
-                >
-                  <span aria-hidden>{statusMark[project.status.state]} </span>
-                  {project.status.label}
-                </p>
-              )}
+              {status && <StatusText status={status} className='shrink-0' />}
             </a>
           </li>
         ))}
       </ul>
-      <Link href='/projects' className={`mt-3 inline-block ${mutedLink}`}>
-        all projects <Chevron dir='right' />
-      </Link>
+      <div className='border-t border-border pt-3'>
+        <Link href='/projects' className={mutedLink}>
+          all projects <Chevron dir='right' />
+        </Link>
+      </div>
     </section>
   );
 }

@@ -1,6 +1,19 @@
 import { postPath } from '@/utils/blog/paths';
-import { cv, skill, type CvEntry } from '@/utils/cv';
+import { cv, type CvEntry } from '@/utils/cv';
 import type { SeriesId } from '@/content/series';
+
+export interface Stage {
+  /** Jobs that run together go in one stage: 'lint · types · tests'. */
+  name: string;
+  /** What starts this stage, shown on the arrow before it: 'tag'. */
+  on?: string;
+}
+
+export interface Pipeline {
+  stages: Stage[];
+  /** Nothing ships yet: the stages are drawn dashed and marked planned. */
+  planned?: boolean;
+}
 
 // Enhanced type definitions for better type safety
 export interface Project {
@@ -19,11 +32,16 @@ export interface Project {
   websiteUrl?: string;
   /** Button text for websiteUrl, e.g. 'Marketplace'. Defaults to 'Live site'. */
   websiteLabel?: string;
+  /** What it is, one or two words in the margin: 'web', 'desktop', 'agent'. */
+  kind: string;
+  /** The lead story on /projects. One project at most; else the first. */
+  featured?: boolean;
   /**
-   * How the project gets built, tested and released. Only what the repo's
-   * workflows actually do: a recruiter's engineer will click through.
+   * How the project gets built, tested and released, as stages left to
+   * right; the last one is what ships. Only what the repo's workflows
+   * actually do: a recruiter's engineer will click through.
    */
-  ships?: string;
+  pipeline: Pipeline;
   /**
    * The badge on a home card when there is no release and no CI to show:
    * a release (releaseSeries) wins, then the live CI result on main (see
@@ -39,9 +57,24 @@ export interface Project {
   releaseSeries?: SeriesId;
 }
 
-export interface About {
+/** One step of the /aboutme story, shown as a commit on a rail. */
+export interface StoryCommit {
+  /** When, as the commit's date: '2014', '2017 → 2021', '2023 → now'. */
+  when: string;
+  /** Where or what, after the date: 'Ganpat University'. */
+  where: string;
+  /** The commit message: one plain sentence, no conventional-commit prefix. */
   title: string;
-  description: string[];
+  text: string;
+}
+
+export interface About {
+  /** The two headline lines; the second is set in the primary colour. */
+  headline: [string, string];
+  title: string;
+  facts: { label: string; value: string }[];
+  /** Oldest first. The last one is HEAD. */
+  story: StoryCommit[];
 }
 
 /** What a recruiter filters on before reading anything else. */
@@ -59,8 +92,11 @@ export interface UserData {
   githubUsername: string;
   name: string;
   designation: string;
-  /** The home headline: what I do, true in the present tense. */
-  headline: string;
+  /**
+   * The home headline in two lines, what I do, true in the present tense.
+   * The second line is set in the primary colour.
+   */
+  headline: [string, string];
   avatarUrl: string;
   email: string;
   address: string;
@@ -83,7 +119,7 @@ const userData: UserData = {
   // Name, email and city come from the CV, so the two never disagree.
   name: cv.name,
   designation: 'Junior DevOps & Cloud Engineer',
-  headline: 'I build CI pipelines and fix what breaks in production.',
+  headline: ['I make deploys boring.', 'So you can ship on Friday.'],
   avatarUrl: '/headshot.webp',
   email: cv.email,
   address: cv.location,
@@ -97,8 +133,14 @@ const userData: UserData = {
       description:
         'A reader-first markdown app for Windows, macOS and the web. Highlight, comment and bookmark as you read, without the markdown files ever changing. In progress, built with Tauri 2, React and TypeScript.',
       githubUrl: 'https://github.com/Jaival/mdgloss',
-      ships:
-        'CI checks the frontend (lint, types, tests) and the Rust side (fmt, clippy, tests). A version tag builds macOS and Windows binaries into a draft GitHub release.',
+      kind: 'desktop app',
+      pipeline: {
+        stages: [
+          { name: 'lint · types · tests' },
+          { name: 'fmt · clippy · tests' },
+          { name: 'draft release · macOS, Windows', on: 'tag' },
+        ],
+      },
     },
     {
       title: 'jobhunt-agent',
@@ -109,8 +151,14 @@ const userData: UserData = {
       githubUrl: 'https://github.com/Jaival/jobhunt-agent',
       websiteUrl: postPath('jobhunt-agent-setup'),
       websiteLabel: 'Setup guide',
-      ships:
-        'Python tools with a pytest suite that builds a sample workspace end to end. Runs on my own machine as a scheduled task.',
+      kind: 'agent',
+      featured: true,
+      pipeline: {
+        stages: [
+          { name: 'pytest · sample workspace end to end' },
+          { name: 'scheduled task · daily', on: 'my machine' },
+        ],
+      },
       releaseSeries: 'jobhunt-agent',
     },
     {
@@ -120,7 +168,11 @@ const userData: UserData = {
       description:
         "Where I'm learning Kubernetes, starting from Docker. Fourteen modules on a local three-node kind cluster, from Pods and Gateway API routing to RBAC, Helm, Prometheus, and Argo CD with GitHub Actions, ending in a capstone app deployed through GitOps. I started in October 2026: the course material is in the repo, and my exercise work goes in module by module.",
       githubUrl: 'https://github.com/Jaival/kubernetes-learning-lab',
-      ships: 'Nothing ships yet. The capstone will deploy through Argo CD.',
+      kind: 'course',
+      pipeline: {
+        stages: [{ name: 'GitHub Actions' }, { name: 'Argo CD · capstone' }],
+        planned: true,
+      },
       status: { label: 'in progress', state: 'wip' },
     },
     {
@@ -133,8 +185,14 @@ const userData: UserData = {
       websiteUrl:
         'https://www.npmjs.com/package/@jaivalsaija/react-rough-notation',
       websiteLabel: 'npm',
-      ships:
-        'When the version on main changes, GitHub Actions runs the tests, publishes to npm with provenance, then tags the release. CodeQL scans the code.',
+      kind: 'npm package',
+      pipeline: {
+        stages: [
+          { name: 'tests · CodeQL' },
+          { name: 'npm publish · provenance', on: 'version bump' },
+          { name: 'git tag' },
+        ],
+      },
     },
     {
       title: 'jaivalsaija.dev',
@@ -145,8 +203,15 @@ const userData: UserData = {
       githubUrl: 'https://github.com/Jaival/jaivalsaija',
       websiteUrl: '/site',
       websiteLabel: 'How it ships',
-      ships:
-        'Every pull request runs the type-check, lint, tests and a full build, plus CodeQL and Lighthouse, and gets its own Vercel preview. A merge to main deploys.',
+      kind: 'web',
+      pipeline: {
+        stages: [
+          { name: 'types · lint · tests · build' },
+          { name: 'CodeQL · Lighthouse' },
+          { name: 'Vercel preview', on: 'PR' },
+          { name: 'Vercel production', on: 'merge' },
+        ],
+      },
     },
     {
       title: 'NextGleis',
@@ -155,8 +220,14 @@ const userData: UserData = {
       description:
         "An Android departure board for German buses and trains, with live delays and platform changes. A small serverless proxy turns Deutsche Bahn's XML into JSON and keeps the API keys off the device. Built with Expo and React Native.",
       githubUrl: 'https://github.com/Jaival/NextGleis',
-      ships:
-        'CI on every pull request: type checks, lint, tests and npm audit. A merge to main deploys the proxy to Vercel from GitHub Actions and smoke-tests it; a version tag builds the Android app on EAS.',
+      kind: 'android app',
+      pipeline: {
+        stages: [
+          { name: 'types · lint · tests · npm audit' },
+          { name: 'proxy to Vercel · smoke test', on: 'merge' },
+          { name: 'Android build on EAS', on: 'tag' },
+        ],
+      },
     },
     {
       title: 'Invoicely',
@@ -167,8 +238,16 @@ const userData: UserData = {
       imgUrl: '/projects/invoicely.png',
       githubUrl: 'https://github.com/Jaival/invoicely',
       websiteUrl: 'https://invoicely-roan.vercel.app',
-      ships:
-        'CI runs lint, types, unit and database tests, checks the migrations match the schema, then runs Playwright end-to-end tests. Vercel migrates the matching Neon branch before each build: production for main, a shared dev branch for previews. It also runs locally with Docker Compose: a 453 MB multi-stage, non-root image, with migrations run before the app starts.',
+      kind: 'web',
+      pipeline: {
+        stages: [
+          { name: 'lint · types · unit · db tests' },
+          { name: 'migrations match schema' },
+          { name: 'Playwright e2e' },
+          { name: 'Neon branch migrate', on: 'build' },
+          { name: 'Vercel' },
+        ],
+      },
     },
     {
       title: 'Taskly',
@@ -179,19 +258,60 @@ const userData: UserData = {
       imgUrl: '/projects/taskly.webp',
       githubUrl: 'https://github.com/Jaival/taskly-flutter',
       websiteUrl: 'https://jaival.github.io/taskly-flutter/',
-      ships:
-        'release-please opens the release PRs. A release builds Android, iOS, macOS, Windows and web, each file with a signed build-provenance attestation. Main deploys the web app to GitHub Pages once the tests and an integration run pass.',
+      kind: 'mobile + web',
+      pipeline: {
+        stages: [
+          { name: 'release-please PR' },
+          {
+            name: 'Android, iOS, macOS, Windows, web · attested',
+            on: 'release',
+          },
+          { name: 'GitHub Pages', on: 'main' },
+        ],
+      },
     },
   ],
   about: {
+    headline: ['How I got here.', 'One commit at a time.'],
     title:
       "I'm a DevOps engineer. I like deployments that are boring, and servers that stay up without anyone watching them.",
-    description: [
-      "I got into computers at 15, mostly because of games. For a while the plan was to become a game developer. That didn't happen, but the interest stayed, and I ended up in a bachelor's program at Ganpat University that specialized in cloud-based applications.",
-      'Cloud is the part that held me. I wanted to know how it worked underneath and what actually happens when something goes down. I finished with a CGPA of 8.67, in the top 10% of my class, and by the final year I was the one on my project team handling the infrastructure, the CI/CD, and the database choice.',
-      'My first job was at Maven Infosoft, running AWS for a .NET CMS product across dev, stage and production. I was usually the only infrastructure person there, so alerts came to me first. About 50 incidents in my first six months, most of them solved by reading logs and untangling networking. After the bad ones we sat down with the developers and worked out the root cause, so the same bug would not come back a month later.',
-      'In a cost review after my first month, I found two service databases on 100 GB of Provisioned IOPS (io1) storage. They cost more than the main database and had no need for it. Moving them to General Purpose SSD (gp2) cut their storage cost by about 90%, and later I moved both to Aurora Serverless v1. I also wrote the deployment runbooks, which had not existed before, and rewrote the update SOPs.',
-      "Now I'm at RPTU in Kaiserslautern for my Master's, on distributed systems and network security. Next to it I build small apps with CI on every change, and most of what I build now involves AI tools: jobhunt-agent runs my job search every day, inside guardrails I wrote. I've also started a Kubernetes course on a local kind cluster, which is where Helm, Prometheus and Argo CD come in.",
+    facts: [
+      { label: 'Now', value: 'M.Sc. · RPTU' },
+      { label: 'Before', value: 'Maven Infosoft' },
+      { label: 'Focus', value: 'AWS · CI/CD' },
+      { label: 'Learning', value: 'kind · Helm' },
+    ],
+    story: [
+      {
+        when: '2014',
+        where: 'age 15',
+        title: 'Computers, mostly because of games',
+        text: "For a while the plan was to become a game developer. That didn't happen, but the interest stayed, and I ended up in a bachelor's program at Ganpat University that specialized in cloud-based applications.",
+      },
+      {
+        when: '2017 → 2021',
+        where: 'Ganpat University',
+        title: 'Cloud is the part that held me',
+        text: 'I wanted to know how it worked underneath and what actually happens when something goes down. I finished with a CGPA of 8.67, in the top 10% of my class, and by the final year I was the one on my project team handling the infrastructure, the CI/CD, and the database choice.',
+      },
+      {
+        when: '2021',
+        where: 'Maven Infosoft',
+        title: 'About 50 incidents in six months',
+        text: 'My first job was at Maven Infosoft, running AWS for a .NET CMS product across dev, stage and production. I was usually the only infrastructure person there, so alerts came to me first. About 50 incidents in my first six months, most of them solved by reading logs and untangling networking. After the bad ones we sat down with the developers and worked out the root cause, so the same bug would not come back a month later.',
+      },
+      {
+        when: '2021',
+        where: 'first cost review',
+        title: 'io1 to gp2: storage cost down about 90%',
+        text: 'In a cost review after my first month, I found two service databases on 100 GB of Provisioned IOPS (io1) storage. They cost more than the main database and had no need for it. Moving them to General Purpose SSD (gp2) cut their storage cost by about 90%, and later I moved both to Aurora Serverless v1. I also wrote the deployment runbooks, which had not existed before, and rewrote the update SOPs.',
+      },
+      {
+        when: '2023 → now',
+        where: 'RPTU Kaiserslautern',
+        title: "Master's, and a kind cluster on the side",
+        text: "Now I'm at RPTU in Kaiserslautern for my Master's, on distributed systems and network security. Next to it I build small apps with CI on every change, and most of what I build now involves AI tools: jobhunt-agent runs my job search every day, inside guardrails I wrote. I've also started a Kubernetes course on a local kind cluster, which is where Helm, Prometheus and Argo CD come in.",
+      },
     ],
   },
   availability: {
@@ -206,7 +326,6 @@ const userData: UserData = {
       { label: 'Hours', value: cv.status.hours },
       { label: 'Start', value: cv.status.start },
       { label: 'Permit', value: `${cv.status.permit}, valid until 07/2028` },
-      { label: 'Languages', value: skill('Languages') },
     ],
   },
   earlierWork: [

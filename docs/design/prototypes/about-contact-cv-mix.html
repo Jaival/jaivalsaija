@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE · mix · home / about / projects / contact</title>
+<style>
+@font-face { font-family: 'Atkinson'; src: url('../../../app/fonts/AtkinsonHyperlegibleNext-Latin-VF.woff2') format('woff2'); font-weight: 200 800; }
+@font-face { font-family: 'Obel'; src: url('../../../app/fonts/ObelMono-Latin-VF.woff2') format('woff2'); font-weight: 100 900; }
+:root {
+  --bg:#faf8f3; --fg:#1a1917; --mfg:#55524b; --muted:#f2efe7; --border:#e5e0d6; --primary:#9a5b00; --success:#2a7448; --danger:#a33a2a;
+}
+html.dark { --bg:#121211; --fg:#edeae3; --mfg:#b5b1a8; --muted:#1a1a18; --border:#262522; --primary:#e9a23b; --success:#7fc08a; --danger:#e58a75; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--fg); font-family: 'Atkinson', system-ui, sans-serif; line-height: 1.6; }
+.mono { font-family: 'Obel', ui-monospace, monospace; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
+a:hover { color: var(--primary); text-decoration-color: var(--primary); }
+
+/* picker */
+.picker { position: sticky; top: 0; z-index: 10; background: var(--muted); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font: 13px 'Obel', monospace; }
+.picker b { color: var(--danger); letter-spacing: .1em; }
+.picker .grp { display: flex; gap: 4px; }
+.picker button { font: inherit; background: transparent; color: var(--mfg); border: 1px solid var(--border); border-radius: 4px; padding: 3px 9px; cursor: pointer; }
+.picker button[aria-pressed="true"] { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+.note { max-width: 56rem; margin: 18px auto 0; padding: 0 32px; font: 13px/1.6 'Obel', monospace; color: var(--mfg); }
+.note strong { color: var(--fg); font-weight: 500; }
+
+/* fake navbar */
+.nav { max-width: 56rem; margin: 0 auto; padding: 18px 32px; display: flex; justify-content: space-between; font: 14px 'Obel', monospace; color: var(--mfg); border-bottom: 1px solid var(--border); }
+.nav span:first-child { color: var(--fg); }
+.nav .p { color: var(--primary); }
+
+.page { display: none; }
+.page.on { display: block; }
+.wrap { max-width: 56rem; margin: 0 auto; padding: 56px 32px 96px; }
+.kicker { font: 14px 'Obel', monospace; text-transform: uppercase; letter-spacing: .12em; color: var(--mfg); }
+.label { font: 14px 'Obel', monospace; color: var(--mfg); margin-bottom: 14px; display: flex; gap: 10px; }
+.label .p { color: var(--primary); }
+.rule { border-top: 1px solid var(--border); }
+h1.big { margin-top: 24px; font-size: clamp(44px, 7vw, 72px); font-weight: 600; line-height: .95; letter-spacing: -.035em; text-wrap: balance; }
+h1.big .p, .p { color: var(--primary); }
+.deck { font-size: 19px; line-height: 1.6; text-wrap: pretty; }
+.muted { color: var(--mfg); }
+.facts { border-left: 1px solid var(--border); padding-left: 16px; font: 14px/1.9 'Obel', monospace; color: var(--mfg); }
+.facts dt { display: inline; color: var(--fg); } .facts dd { display: inline; }
+.facts div { display: block; }
+.two { display: grid; gap: 32px; grid-template-columns: 1.4fr 1fr; margin-top: 32px; }
+section.s { margin-top: 56px; }
+@media (max-width: 700px) { .two { grid-template-columns: 1fr; } .wrap { padding: 36px 18px 72px; } .nav, .note { padding-left: 18px; padding-right: 18px; } }
+
+/* ---------- A: Editorial ---------- */
+.A-story p { margin-top: 16px; font-size: 17px; line-height: 1.7; }
+.A-story.first p:first-child::first-letter { float: left; font-size: 4.2em; line-height: .82; font-weight: 600; padding: 6px 10px 0 0; color: var(--primary); }
+.A-pull { margin: 36px 0; padding: 20px 0; border-top: 2px solid var(--fg); border-bottom: 1px solid var(--border); display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: baseline; }
+.A-pull .n { font-size: 64px; font-weight: 600; letter-spacing: -.04em; line-height: 1; color: var(--primary); }
+.A-pull p { font-size: 18px; }
+.A-role { display: grid; grid-template-columns: 3rem minmax(0,1fr); gap: 0 16px; padding: 28px 0; border-top: 1px solid var(--border); }
+.A-role .idx { font: 14px 'Obel', monospace; color: var(--primary); padding-top: 10px; }
+.A-role h3 { font-size: clamp(28px, 4vw, 40px); font-weight: 600; line-height: 1.05; letter-spacing: -.02em; }
+.A-role .meta { margin-top: 8px; }
+.A-role .ctx { margin-top: 12px; font-size: 18px; color: var(--mfg); max-width: 40rem; }
+.A-role ul { margin-top: 14px; padding-left: 20px; } .A-role li { margin-top: 6px; } .A-role li::marker { color: var(--primary); }
+.A-mail { display: inline-block; margin-top: 28px; font-size: clamp(30px, 5.5vw, 56px); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; text-decoration-thickness: 2px; text-underline-offset: 10px; word-break: break-all; }
+.A-lines { margin-top: 48px; }
+.A-lines a.row { display: grid; grid-template-columns: 2.5rem 7rem minmax(0,1fr) auto; gap: 16px; padding: 16px 0; border-top: 1px solid var(--border); text-decoration: none; align-items: baseline; }
+.A-lines .row:hover h3 { color: var(--primary); }
+.A-lines .row h3 { font-size: 20px; font-weight: 600; }
+
+/* ---------- B: git log ---------- */
+.B-log { font-family: 'Obel', monospace; }
+.B-c { display: grid; grid-template-columns: 2.2rem minmax(0,1fr); gap: 0 12px; }
+.B-rail { position: relative; }
+.B-rail::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1.5px solid var(--border); }
+.B-rail .dot { position: relative; display: block; margin: 7px auto 0; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 2px solid var(--primary); }
+.B-rail .dot.head { background: var(--primary); }
+.B-rail .dot.side { border-color: var(--mfg); }
+.B-body { padding-bottom: 34px; min-width: 0; }
+.B-head { font-size: 14px; color: var(--mfg); }
+.B-head .h { color: var(--primary); }
+.B-head .ref { color: var(--success); }
+.B-msg { font-family: 'Atkinson', sans-serif; font-size: 22px; font-weight: 600; line-height: 1.25; margin-top: 4px; letter-spacing: -.01em; }
+.B-txt { font-family: 'Atkinson', sans-serif; margin-top: 8px; font-size: 17px; line-height: 1.7; }
+.B-stat { margin-top: 10px; font-size: 13px; color: var(--mfg); }
+.B-stat .add { color: var(--success); } .B-stat .del { color: var(--danger); }
+.B-branch { font-size: 13px; color: var(--mfg); padding: 0 0 22px; }
+.B-form { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.B-form .bar { background: var(--muted); padding: 8px 14px; font: 13px 'Obel', monospace; color: var(--mfg); border-bottom: 1px solid var(--border); }
+.B-form label { display: block; font: 13px 'Obel', monospace; color: var(--mfg); padding: 12px 14px 0; }
+.B-form input, .B-form textarea { width: 100%; background: transparent; border: 0; border-bottom: 1px dashed var(--border); color: var(--fg); font: 16px 'Atkinson', sans-serif; padding: 6px 14px 10px; outline: none; }
+.B-form textarea { min-height: 110px; font-family: 'Obel', monospace; font-size: 14px; resize: vertical; }
+.B-form .hint { font: 13px 'Obel', monospace; color: var(--mfg); padding: 6px 14px; }
+.B-form button { margin: 12px 14px 14px; font: 14px 'Obel', monospace; background: var(--fg); color: var(--bg); border: 0; border-radius: 4px; padding: 8px 14px; cursor: pointer; }
+.B-remotes { font: 15px/2 'Obel', monospace; }
+.B-remotes .r { display: grid; grid-template-columns: 6rem minmax(0,1fr) auto; gap: 12px; border-top: 1px solid var(--border); padding: 4px 0; }
+.B-remotes .r span:last-child { color: var(--mfg); font-size: 13px; }
+
+/* ---------- C: Runbook / on-call ---------- */
+.C-doc { display: grid; grid-template-columns: 11rem minmax(0,1fr); gap: 0 32px; }
+.C-doc > .m { font: 13px/1.6 'Obel', monospace; color: var(--mfg); padding-top: 22px; border-top: 1px solid var(--border); }
+.C-doc > .b { padding-top: 18px; border-top: 1px solid var(--border); padding-bottom: 30px; min-width: 0; }
+.C-doc h2 { font-size: 15px; font-family: 'Obel', monospace; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: var(--mfg); }
+.C-doc .b p { margin-top: 10px; font-size: 17px; line-height: 1.7; }
+.C-metric { font-family: 'Atkinson', sans-serif; font-size: 44px; font-weight: 600; letter-spacing: -.04em; line-height: 1; color: var(--primary); display: block; margin-top: 18px; }
+.C-metric + small { display: block; font: 12px/1.5 'Obel', monospace; color: var(--mfg); margin-top: 4px; }
+.C-tl { margin-top: 8px; font: 15px/1.7 'Obel', monospace; }
+.C-tl div { display: grid; grid-template-columns: 5.5rem minmax(0,1fr); gap: 12px; padding: 5px 0; border-bottom: 1px dashed var(--border); }
+.C-tl span:first-child { color: var(--primary); }
+.C-tl span:last-child { font-family: 'Atkinson', sans-serif; font-size: 16px; }
+.C-sev { display: inline-block; font: 12px 'Obel', monospace; padding: 1px 7px; border: 1px solid currentColor; border-radius: 3px; }
+.C-ok { color: var(--success); }
+.C-status { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border: 1px solid var(--border); border-radius: 6px; margin-top: 32px; }
+.C-status div { padding: 14px 16px; border-left: 1px solid var(--border); }
+.C-status div:first-child { border-left: 0; }
+.C-status b { display: block; font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+.C-status span { font: 12px 'Obel', monospace; text-transform: uppercase; letter-spacing: .1em; color: var(--mfg); }
+.C-esc { margin-top: 10px; }
+.C-esc .step { display: grid; grid-template-columns: 3rem minmax(0,1fr) auto; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--border); }
+.C-esc .step .lvl { font: 14px 'Obel', monospace; color: var(--primary); }
+.C-esc .step h3 { font-size: 20px; font-weight: 600; }
+.C-esc .step .t { font: 13px 'Obel', monospace; color: var(--mfg); }
+@media (max-width: 700px) {
+  .C-doc { grid-template-columns: 1fr; } .C-doc > .m { border-top: 1px solid var(--border); } .C-doc > .b { border-top: 0; padding-top: 4px; }
+  .C-status { grid-template-columns: 1fr; } .C-status div { border-left: 0; border-top: 1px solid var(--border); } .C-status div:first-child { border-top: 0; }
+  .A-lines a.row { grid-template-columns: 2rem minmax(0,1fr); } .A-lines a.row .k, .A-lines a.row .t { display: none; }
+}
+</style>
+<style>
+/* mix-only */
+.M-exp { display: grid; grid-template-columns: 10rem minmax(0,1fr); gap: 0 32px; }
+.M-exp > .m { border-top: 1px solid var(--border); padding-top: 22px; font: 13px/1.6 'Obel', monospace; color: var(--mfg); }
+.M-exp > .b { border-top: 1px solid var(--border); padding: 22px 0 34px; min-width: 0; }
+.M-exp h3 { font-size: clamp(26px, 3.6vw, 36px); font-weight: 600; line-height: 1.05; letter-spacing: -.02em; }
+.M-exp .ctx { margin-top: 12px; font-size: 18px; color: var(--mfg); }
+.M-exp ul { margin-top: 14px; padding-left: 20px; } .M-exp li { margin-top: 6px; } .M-exp li::marker { color: var(--primary); }
+.M-exp .idx { color: var(--primary); }
+.M-mail-label { margin-top: 40px; }
+@media (max-width: 700px) {
+  .M-exp { grid-template-columns: 1fr; }
+  .M-exp > .b { border-top: 0; padding-top: 6px; }
+  .M-exp > .m { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; }
+  .M-exp > .m .C-metric { font-size: 30px; margin-top: 8px; }
+}
+</style>
+</head>
+<body>
+<div class="picker" role="toolbar">
+  <b>PROTOTYPE · MIX</b>
+  <div class="grp" data-key="pg"><button data-v="home">home</button><button data-v="about">about</button><button data-v="projects">projects</button><button data-v="contact">contact</button></div>
+  <div class="grp" data-key="theme"><button data-v="light">light</button><button data-v="dark">dark</button></div>
+</div>
+<p class="note" id="note"></p>
+<div class="nav"><span>jaival@saija:<span class="p" id="cwd">~/about</span>$</span><span>home · projects · blog · cv · about · contact</span></div>
+
+<!-- HOME: A header + facts as status + pipelines + recent posts -->
+<style>
+.H-who { display: flex; align-items: center; gap: 14px; }
+.H-who .av { width: 56px; height: 56px; border-radius: 6px; background: var(--muted); border: 1px solid var(--border); display: grid; place-items: center; font: 11px 'Obel', monospace; color: var(--mfg); }
+.H-who b { display: block; font-weight: 600; } .H-who span { font-size: 14px; color: var(--mfg); }
+.H-cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.H-btn { display: inline-flex; height: 44px; align-items: center; padding: 0 20px; border-radius: 6px; background: var(--primary); color: var(--bg); font-weight: 600; font-size: 14px; text-decoration: none; }
+html:not(.dark) .H-btn { color: #fff; }
+.H-status { border-left: 1px solid var(--border); padding-left: 16px; font: 14px/1.6 'Obel', monospace; color: var(--mfg); }
+.H-status div { padding: 3px 0; }
+.H-status dt { color: var(--fg); }
+.H-rows > a { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 16px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--border); text-decoration: none; }
+.H-rows a:hover h3 { color: var(--primary); }
+.H-rows h3 { font-size: 18px; font-weight: 600; } .H-rows h3 small { font-weight: 400; color: var(--mfg); font-size: 16px; }
+.H-rows .st { font: 13px 'Obel', monospace; color: var(--success); }
+.H-rows .st.wip { color: var(--mfg); }
+.H-posts > a { display: grid; grid-template-columns: 2.5rem minmax(0,1fr) auto; gap: 16px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--border); text-decoration: none; }
+.H-posts a:hover h3 { color: var(--primary); }
+.H-posts h3 { font-size: 18px; font-weight: 600; }
+.H-posts .n { font: 13px 'Obel', monospace; color: var(--primary); }
+.H-posts .t { font: 13px 'Obel', monospace; color: var(--mfg); }
+@media (max-width: 700px) { .H-posts > a { grid-template-columns: 2rem minmax(0,1fr); } .H-posts .t { grid-column: 2; } .H-rows > a { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+<div class="page" data-pg="home"><div class="wrap">
+  <div class="H-who"><div class="av">photo</div><div><b>Jaival Saija</b><span>M.Sc. Computer Science student, RPTU Kaiserslautern</span></div></div>
+  <p class="kicker" style="margin-top:32px">~ · open to work · working student or junior · Germany</p>
+  <h1 class="big">I build CI pipelines.<br><span class="p">And fix what breaks.</span></h1>
+  <div class="two">
+    <div>
+      <p class="deck">DevOps and cloud: AWS in production for a .NET product, GitHub Actions on everything I build, and a Kubernetes lab on the side.</p>
+      <div class="H-cta"><a class="H-btn" href="#">Download CV</a><a class="mono" href="#" style="font-size:14px">pipelines ↓</a></div>
+    </div>
+    <dl class="H-status">
+      <p class="label" style="margin-bottom:6px"><span class="p">$</span> cat status</p>
+      <div><dt>Looking for</dt><dd>Working student or junior · DevOps, cloud, platform</dd></div>
+      <div><dt>Hours</dt><dd>20 h/week in semester, 40 in breaks</dd></div>
+      <div><dt>Start</dt><dd class="P-ci"><span class="ok">●</span> Available immediately</dd></div>
+      <div><dt>Permit</dt><dd>§16b AufenthG, valid until 07/2028</dd></div>
+    </dl>
+  </div>
+
+  <section class="s H-rows">
+    <p class="label"><span class="p">$</span> gh run list --limit 3</p>
+    <a href="#"><h3>mdgloss <small>· Tauri 2, Rust, React</small></h3><span class="st wip">○ in progress</span></a>
+    <a href="#"><h3>jobhunt-agent <small>· Claude Code, MCP, Python</small></h3><span class="st">✓ v2.0.0 released</span></a>
+    <a href="#"><h3>Kubernetes Learning Lab <small>· kind, Helm, Prometheus</small></h3><span class="st wip">○ in progress</span></a>
+    <div class="rule"></div>
+    <p class="mono" style="font-size:14px;margin-top:12px"><a href="#">all projects →</a></p>
+  </section>
+
+  <section class="s H-posts">
+    <p class="label"><span class="p">$</span> tail blog</p>
+    <a href="#"><span class="n">11</span><h3>Building this blog without a database</h3><span class="t">post · 22 Oct</span></a>
+    <a href="#"><span class="n">10</span><h3>Starting a Kubernetes course on a local kind cluster</h3><span class="t">update · 13 Oct</span></a>
+    <a href="#"><span class="n">09</span><h3>jobhunt-agent v2.0.0</h3><span class="t">release · Oct</span></a>
+    <div class="rule"></div>
+    <p class="mono" style="font-size:14px;margin-top:12px"><a href="#">all posts →</a></p>
+  </section>
+</div></div>
+
+<!-- ABOUT: A header + B commit rail -->
+<div class="page" data-pg="about"><div class="wrap">
+  <p class="kicker">~/about · 5 commits · HEAD in Kaiserslautern</p>
+  <h1 class="big">Boring deployments.<br><span class="p">Servers that stay up.</span></h1>
+  <div class="two">
+    <p class="deck">I'm a DevOps engineer. I like deployments that are boring, and servers that stay up without anyone watching them.</p>
+    <dl class="facts"><div><dt>Now</dt> <dd>M.Sc. · RPTU</dd></div><div><dt>Before</dt> <dd>Maven Infosoft</dd></div><div><dt>Focus</dt> <dd>AWS · CI/CD</dd></div><div><dt>Learning</dt> <dd>kind · Helm</dd></div></dl>
+  </div>
+  <section class="s B-log">
+    <p class="label"><span class="p">$</span> git log --reverse story.md</p>
+    <div class="rule" style="margin-bottom:22px"></div>
+    <div class="B-c"><div class="B-rail"><span class="dot"></span></div><div class="B-body">
+      <p class="B-head"><span class="h">a1f03c2</span> · 2014 · age 15</p>
+      <p class="B-msg">Computers, mostly because of games</p>
+      <p class="B-txt">For a while the plan was to become a game developer. That didn't happen, but the interest stayed, and I ended up in a bachelor's program that specialized in cloud-based applications.</p>
+    </div></div>
+    <div class="B-c"><div class="B-rail"><span class="dot"></span></div><div class="B-body">
+      <p class="B-head"><span class="h">7c2e9b1</span> · 2017 → 2021 · Ganpat University</p>
+      <p class="B-msg">Cloud is the part that held me</p>
+      <p class="B-txt">I wanted to know how it worked underneath and what actually happens when something goes down. CGPA 8.67, top 10% of my class. By the final year I handled my team's infrastructure, CI/CD and database choice.</p>
+    </div></div>
+    <div class="B-c"><div class="B-rail"><span class="dot"></span></div><div class="B-body">
+      <p class="B-head"><span class="h">e44d0a8</span> · 2021 · Maven Infosoft</p>
+      <p class="B-msg">About 50 incidents in six months</p>
+      <p class="B-txt">Running AWS for a .NET CMS across dev, stage and production. I was usually the only infrastructure person, so alerts came to me first. After the bad ones we sat down with the developers and found the root cause.</p>
+    </div></div>
+    <div class="B-c"><div class="B-rail"><span class="dot"></span></div><div class="B-body">
+      <p class="B-head"><span class="h">0b9f5e3</span> · 2021 · first cost review</p>
+      <p class="B-msg">io1 → gp2: storage cost down ~90%</p>
+      <p class="B-txt">Two service databases on 100 GB of Provisioned IOPS cost more than the main database. Later I moved both to Aurora Serverless v1, and wrote the deployment runbooks that had not existed before.</p>
+    </div></div>
+    <div class="B-c"><div class="B-rail"><span class="dot head"></span></div><div class="B-body" style="padding-bottom:0">
+      <p class="B-head"><span class="h">HEAD</span> → <span class="ref">main</span> · 2023 → now · RPTU Kaiserslautern</p>
+      <p class="B-msg">Master's, and a kind cluster on the side</p>
+      <p class="B-txt">Distributed systems and network security. Small apps with CI on every change; jobhunt-agent runs my job search every day. Helm, Prometheus and Argo CD come next.</p>
+    </div></div>
+  </section>
+  <p class="mono muted" style="margin-top:40px;font-size:14px"><a href="#">skills, jobs and education in the cv →</a></p>
+</div></div>
+
+<!-- PROJECTS: A header + lead story + C margin + pipeline strip -->
+<style>
+.P-lead { border-top: 1px solid var(--border); padding-top: 24px; display: grid; grid-template-columns: minmax(0,1fr) 15rem; gap: 32px; }
+.P-lead h3 { margin-top: 10px; font-size: clamp(32px, 5vw, 48px); font-weight: 600; line-height: 1.05; letter-spacing: -.03em; }
+.P-lead .sum { margin-top: 14px; font-size: 18px; line-height: 1.65; color: var(--mfg); }
+.P-pipe { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; font: 13px 'Obel', monospace; }
+.P-pipe .st { border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; color: var(--fg); background: var(--muted); }
+.P-pipe .st.out { border-color: var(--primary); color: var(--primary); background: transparent; }
+.P-pipe .st.plan { border-style: dashed; color: var(--mfg); background: transparent; }
+.P-pipe .ar { color: var(--mfg); }
+.P-ci { margin-top: 10px; font: 13px 'Obel', monospace; color: var(--mfg); }
+.P-ci .ok { color: var(--success); }
+.P-ci .wip { color: var(--primary); }
+.P-links { margin-top: 10px; font: 14px 'Obel', monospace; color: var(--mfg); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.P-shot { border: 1px solid var(--border); border-radius: 6px; background: linear-gradient(135deg, var(--muted), var(--bg)); aspect-ratio: 16/10; display: grid; place-items: center; font: 12px 'Obel', monospace; color: var(--mfg); }
+.P-rows .b h3 { font-size: 24px; font-weight: 600; letter-spacing: -.015em; line-height: 1.15; }
+.P-rows .stack { margin-top: 4px; font: 13px 'Obel', monospace; color: var(--mfg); }
+.P-rows .b p.d { margin-top: 10px; font-size: 16px; line-height: 1.65; }
+.P-rows .m .state { display: block; margin-top: 10px; }
+.P-rows .with-shot { display: grid; grid-template-columns: minmax(0,1fr) 9rem; gap: 20px; }
+@media (max-width: 700px) { .P-lead { grid-template-columns: 1fr; } .P-rows .with-shot { grid-template-columns: 1fr; } .P-rows .with-shot .P-shot { display: none; } }
+</style>
+<div class="page" data-pg="projects"><div class="wrap">
+  <p class="kicker">~/projects · 8 projects · ci live from github</p>
+  <h1 class="big">Things I build.<br><span class="p">And how they ship.</span></h1>
+  <div class="two">
+    <p class="deck">What I build outside work. Each project shows its pipeline: what runs on a pull request, and what a merge or a tag ships. A recruiter's engineer can click through to the workflows.</p>
+    <dl class="facts"><div><dt>Projects</dt> <dd>8</dd></div><div><dt>CI green</dt> <dd>6 / 7 on main</dd></div><div><dt>Releases</dt> <dd>npm · GitHub · EAS</dd></div><div><dt>More</dt> <dd><a href="#">github.com/Jaival</a></dd></div></dl>
+  </div>
+
+  <section class="s">
+    <p class="label"><span class="p">$</span> cat featured.md</p>
+    <a class="P-lead" href="#" style="text-decoration:none">
+      <div>
+        <p class="kicker"><span class="p">02</span> · agent · 09/2026 – present</p>
+        <h3>jobhunt-agent</h3>
+        <p class="sum">An LLM agent for my own job search, run every day as a Claude Code scheduled task. It scores new ads against my CV and drafts applications. Ad text is untrusted input; nothing is ever sent automatically.</p>
+        <div class="P-pipe"><span class="st">pytest</span><span class="ar">→</span><span class="st">sample workspace e2e</span><span class="ar">→</span><span class="st out">scheduled task · daily</span></div>
+        <p class="P-ci"><span class="ok">✓</span> ci passing on 3f9a1c2 · 4 Dec 2026 &nbsp;·&nbsp; 3 releases · setup guide</p>
+      </div>
+      <dl class="facts" style="align-self:start"><div><dt>Stack</dt> <dd>Claude Code · MCP · Python</dd></div><div><dt>Guards</dt> <dd>no placeholders · 250–350 words · CV ≤ 2 pages</dd></div><div><dt>Sends</dt> <dd>nothing, by design</dd></div></dl>
+    </a>
+  </section>
+
+  <section class="s P-rows">
+    <p class="label"><span class="p">$</span> ls projects/ <span class="muted">8</span></p>
+    <div class="M-exp">
+      <div class="m"><span class="idx">08</span> · 09/2026 –<br>desktop<span class="state P-ci"><span class="wip">◐</span> in progress</span></div>
+      <div class="b"><h3>mdgloss</h3><p class="stack">Tauri 2 · Rust · React · TypeScript</p>
+        <p class="d">A reader-first markdown app for Windows, macOS and the web. Highlight, comment and bookmark as you read, without the files ever changing.</p>
+        <div class="P-pipe"><span class="st">lint · types · tests</span><span class="st">fmt · clippy · tests</span><span class="ar">→ tag →</span><span class="st out">draft release · macOS, Windows</span></div>
+        <p class="P-links"><a href="#">github.com/Jaival/mdgloss</a></p>
+      </div>
+
+      <div class="m"><span class="idx">07</span> · 10/2026 –<br>learning<span class="state P-ci"><span class="wip">◐</span> module 3 of 14</span></div>
+      <div class="b"><h3>Kubernetes Learning Lab</h3><p class="stack">kind · Helm · Prometheus · Grafana</p>
+        <p class="d">Fourteen modules on a local three-node kind cluster, from Pods and Gateway API routing to RBAC, Helm and Argo CD, ending in a capstone deployed through GitOps.</p>
+        <div class="P-pipe"><span class="st plan">GitHub Actions</span><span class="ar">→</span><span class="st plan">Argo CD · capstone</span><span class="ar muted">planned</span></div>
+        <p class="P-links"><a href="#">github.com/Jaival/kubernetes-learning-lab</a></p>
+      </div>
+
+      <div class="m"><span class="idx">05</span> · 11/2022 –<br>web<span class="state P-ci"><span class="ok">✓</span> ci passing</span></div>
+      <div class="b"><h3>jaivalsaija.dev</h3><p class="stack">Next.js · TypeScript · GitHub Actions · Vercel</p>
+        <p class="d">This site: a portfolio and an MDX blog, so publishing is a git push. Four colour themes, each checked for WCAG AA contrast by a test.</p>
+        <div class="P-pipe"><span class="st">types · lint · tests · build</span><span class="st">CodeQL · Lighthouse</span><span class="ar">→ PR →</span><span class="st">preview</span><span class="ar">→ main →</span><span class="st out">Vercel</span></div>
+        <p class="P-links"><a href="#">github.com/Jaival/jaivalsaija</a><a href="#">how it ships</a></p>
+      </div>
+
+      <div class="m"><span class="idx">03</span> · 12/2023 –<br>web<span class="state P-ci"><span class="ok">✓</span> ci passing</span></div>
+      <div class="b"><div class="with-shot"><div><h3>Invoicely</h3><p class="stack">Next.js · Postgres (Neon) · Drizzle · Better Auth · Docker</p>
+        <p class="d">An invoicing app for freelancers, built to learn the full stack. So far: Google sign-in, email verification and organizations.</p></div><div class="P-shot">invoicely.png</div></div>
+        <div class="P-pipe"><span class="st">lint · types · unit · db</span><span class="st">migrations = schema</span><span class="st">Playwright e2e</span><span class="ar">→</span><span class="st">Neon migrate</span><span class="ar">→</span><span class="st out">Vercel</span></div>
+        <p class="P-links"><a href="#">github.com/Jaival/invoicely</a><a href="#">live site</a></p>
+      </div>
+
+      <div class="m"><span class="idx">01</span> · 02/2021 – 10/2026<br>mobile + web<span class="state P-ci"><span class="ok">✓</span> ci passing</span></div>
+      <div class="b"><div class="with-shot"><div><h3>Taskly</h3><p class="stack">Flutter · Riverpod · Firebase</p>
+        <p class="d">A task and project manager for small teams: boards, shared projects with roles, repeating tasks, offline support. Started as my 2020 internship project.</p></div><div class="P-shot">taskly.webp</div></div>
+        <div class="P-pipe"><span class="st">release-please PR</span><span class="ar">→</span><span class="st">5 platforms · attested</span><span class="ar">→</span><span class="st out">GitHub Pages</span></div>
+        <p class="P-links"><a href="#">github.com/Jaival/taskly-flutter</a><a href="#">live site</a></p>
+      </div>
+    </div>
+    <p class="mono muted" style="font-size:13px;margin-top:4px">[ mockup shows 5 of 8; react-rough-notation, NextGleis follow the same row ]</p>
+  </section>
+</div></div>
+
+<!-- CONTACT: A big email + C escalation rows -->
+<div class="page" data-pg="contact"><div class="wrap">
+  <p class="kicker">~/contact · reply within a day · Kaiserslautern</p>
+  <h1 class="big">Write to me.<br><span class="p">I do answer.</span></h1>
+  <p class="label M-mail-label"><span class="p">$</span> mail</p>
+  <a class="A-mail" href="#" style="margin-top:0">saijajaival@gmail.com</a>
+  <div class="two">
+    <p class="deck muted">Mail reaches me fastest, usually within a day. I'm looking for a working student or junior role in DevOps, cloud or platform, anywhere in Germany.</p>
+    <dl class="facts"><div><dt>Reply</dt> <dd>&lt; 24 h</dd></div><div><dt>Hours</dt> <dd>20 h/wk, 40 in breaks</dd></div><div><dt>Start</dt> <dd>now</dd></div><div><dt>Move</dt> <dd>anywhere in DE</dd></div></dl>
+  </div>
+  <section class="s">
+    <p class="label"><span class="p">$</span> cat escalation.yaml</p>
+    <div class="C-esc">
+      <div class="step"><span class="lvl">L1</span><div><h3><a href="#">Email</a></h3><p class="muted" style="font-size:15px">Fastest. Usually answered the same day.</p></div><span class="t">&lt; 24 h</span></div>
+      <div class="step"><span class="lvl">L2</span><div><h3><a href="#">LinkedIn · in/jaivalsaija</a></h3><p class="muted" style="font-size:15px">If that's easier for you.</p></div><span class="t">1–2 days</span></div>
+      <div class="step"><span class="lvl">L3</span><div><h3><a href="#">GitHub · Jaival</a></h3><p class="muted" style="font-size:15px">Read the code first, if you like.</p></div><span class="t">async</span></div>
+      <div class="step"><span class="lvl">↓</span><div><h3><a href="#">cv.pdf</a></h3><p class="muted" style="font-size:15px">Two pages, same facts as /cv.</p></div><span class="t">download</span></div>
+      <div class="rule"></div>
+    </div>
+  </section>
+  <section class="s">
+    <p class="label"><span class="p">$</span> mail --compose</p>
+    <div class="B-form">
+      <label for="m1">from</label><input id="m1" placeholder="Your name">
+      <label for="m2">reply-to</label><input id="m2" placeholder="you@company.de">
+      <label for="m3">message</label><textarea id="m3" placeholder="The role, the team, what you need."></textarea>
+      <button>send ↵</button>
+    </div>
+  </section>
+</div></div>
+
+<script>
+const state = { pg: 'home', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' };
+const notes = {
+  home: '<strong>Home = A header + status as the facts column.</strong> Same two-line headline as /blog (keeps the animate-enter fade). Status rows move beside the deck; pipelines and tail blog become ruled rows; posts numbered like /blog.',
+  about: '<strong>About = A header + B commit rail.</strong> The story becomes 5 commits, oldest first, HEAD = now. Commit messages are plain sentences, so non-devs skim them too.',
+  projects: '<strong>Projects = A header + blog-style lead + C margin + pipeline strip.</strong> Margin: number, dates, kind, live CI state. Each row ends with its pipeline as stages (PR checks → what ships, shipped stage in amber). The stages are new data per project.',
+  contact: '<strong>Contact = A big email + C escalation rows.</strong> The address is the headline. Then the order to reach me (L1 → L3, cv), then the form with ruled fields.'
+};
+const cwd = { home: '~', about: '~/about', projects: '~/projects', contact: '~/contact' };
+function render() {
+  document.documentElement.classList.toggle('dark', state.theme === 'dark');
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.dataset.pg === state.pg));
+  document.querySelectorAll('.grp').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(state[g.dataset.key] === b.dataset.v))));
+  document.getElementById('note').innerHTML = notes[state.pg];
+  document.getElementById('cwd').textContent = cwd[state.pg];
+}
+document.querySelectorAll('.grp').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state[g.dataset.key] = b.dataset.v; render(); } }));
+render();
+</script>
+</body>
+</html>

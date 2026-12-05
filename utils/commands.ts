@@ -158,7 +158,9 @@ export function run(input: string, posts: readonly BlogEntry[] = []): Result {
         ],
       };
     case 'whoami':
-      return { lines: [{ text: userData.name }, muted(userData.headline)] };
+      return {
+        lines: [{ text: userData.name }, muted(userData.headline.join(' '))],
+      };
     case 'theme': {
       if ((families as readonly string[]).includes(arg)) {
         return { lines: [], action: { type: 'family', family: arg as Family } };

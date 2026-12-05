@@ -1,6 +1,7 @@
 import type { MDXComponents } from 'mdx/types';
 import Link from 'next/link';
 import type { ComponentPropsWithoutRef } from 'react';
+import CodeBlock from '@/components/codeBlock';
 
 // Post typography, mapped element by element so posts use the same tokens and
 // type scale as the rest of the site. The post page renders the title as the
@@ -110,12 +111,7 @@ const components = {
     />
   ),
   code: Code,
-  pre: props => (
-    <pre
-      className='my-6 overflow-x-auto rounded-md border border-border bg-muted/60 py-4 text-sm leading-relaxed'
-      {...props}
-    />
-  ),
+  pre: CodeBlock,
   table: props => (
     <div className='my-6 overflow-x-auto rounded-md border border-border'>
       <table className='w-full text-left text-sm' {...props} />

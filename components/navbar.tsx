@@ -7,11 +7,12 @@ import {
   useMotionValue,
   useReducedMotion,
 } from 'framer-motion';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { durations, easeOut, spring } from '@/utils/animations';
-import { blogPath } from '@/utils/blog/paths';
+import { navigationItems } from '@/utils/site';
 import { Cursor } from '@/components/pipeline';
 import { useViewTransitionTheme } from '../hooks/useViewTransitionTheme';
 
@@ -19,14 +20,10 @@ import { useViewTransitionTheme } from '../hooks/useViewTransitionTheme';
 const isActivePath = (pathName: string, href: string) =>
   pathName === href || pathName.startsWith(`${href}/`);
 
-// Lowercase, like paths in a shell.
-const navigationItems = [
-  { href: '/aboutme', label: 'about' },
-  { href: '/projects', label: 'projects' },
-  { href: '/cv', label: 'cv' },
-  { href: blogPath, label: 'blog' },
-  { href: '/contactme', label: 'contact' },
-];
+// Loaded on first open only: most visits never use it.
+const CommandBar = dynamic(() => import('@/components/commandBar'), {
+  ssr: false,
+});
 
 /**
  * The page's path as a shell would show it, with nav labels in place of the
@@ -42,10 +39,9 @@ function promptPath(pathName: string) {
 
 /**
  * The `jaival@saija:~/projects$` prompt that is the logo: the path of the
- * page you are on, then `cd <page>` while a nav link is hovered or focused,
- * then a block cursor. A long path loses its end to an ellipsis first.
+ * page you are on. A long path loses its end to an ellipsis first.
  */
-function Prompt({ preview }: { preview: string | null }) {
+function Prompt() {
   const pathName = usePathname();
   const punctuation = 'shrink-0 font-normal text-muted-foreground';
   return (
@@ -58,15 +54,37 @@ function Prompt({ preview }: { preview: string | null }) {
         {promptPath(pathName)}
       </span>
       <span className={punctuation}>$</span>
+    </span>
+  );
+}
+
+/**
+ * After the prompt: `cd <page>` while a nav link is hovered or focused, then
+ * the block cursor. A click opens the command line, as Ctrl/⌘ K does.
+ */
+function CursorButton({
+  preview,
+  onOpen,
+}: {
+  preview: string | null;
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      type='button'
+      onClick={onOpen}
+      aria-label='Open command line'
+      aria-keyshortcuts='Control+K Meta+K'
+      title='Command line (Ctrl K)'
+      className='group flex shrink-0 items-baseline rounded-sm py-2 pr-1 font-mono text-base'
+    >
       {preview && (
-        <span className='ml-2 shrink-0 font-normal text-muted-foreground'>
-          cd {preview}
-        </span>
+        <span className='ml-2 text-muted-foreground'>cd {preview}</span>
       )}
-      <span className='shrink-0'>
+      <span className='transition-opacity duration-200 ease-out group-hover:opacity-70'>
         <Cursor />
       </span>
-    </span>
+    </button>
   );
 }
 
@@ -297,6 +315,13 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   // The nav link under the pointer or focus, shown as `cd <label>`.
   const [preview, setPreview] = useState<string | null>(null);
+  const [commandOpen, setCommandOpen] = useState(false);
+  // Mounted on first open, then kept, so its history survives a close.
+  const [commandLoaded, setCommandLoaded] = useState(false);
+  const openCommand = () => {
+    setCommandLoaded(true);
+    setCommandOpen(true);
+  };
   const pathName = usePathname();
 
   // Close on route change — the menu must never outlive the page it opened on.
@@ -309,6 +334,19 @@ export default function Navbar() {
     // The `cd` ran: the path now says where you are.
     setPreview(null);
   }
+
+  // Ctrl/⌘ K opens the command line from anywhere, as in most dev tools.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCommandLoaded(true);
+        setCommandOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Escape closes it, like every other dismissible overlay.
   useEffect(() => {
@@ -330,13 +368,16 @@ export default function Navbar() {
     <div className='sticky top-0 z-50 border-b border-border bg-background'>
       <nav aria-label='Main' className='relative'>
         <div className='flex items-center justify-between gap-4 max-w-4xl px-4 md:px-8 py-3 mx-auto'>
-          <Link
-            href='/'
-            aria-label='Jaival Saija, home'
-            className='min-w-0 rounded-sm'
-          >
-            <Prompt preview={preview} />
-          </Link>
+          <div className='flex min-w-0 items-baseline'>
+            <Link
+              href='/'
+              aria-label='Jaival Saija, home'
+              className='min-w-0 rounded-sm'
+            >
+              <Prompt />
+            </Link>
+            <CursorButton preview={preview} onOpen={openCommand} />
+          </div>
 
           <div className='flex shrink-0 items-center gap-6'>
             <DesktopNav onPreview={setPreview} />
@@ -398,6 +439,9 @@ export default function Navbar() {
           )}
         </AnimatePresence>
       </nav>
+      {commandLoaded && (
+        <CommandBar open={commandOpen} onClose={() => setCommandOpen(false)} />
+      )}
     </div>
   );
 }

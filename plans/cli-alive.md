@@ -1,6 +1,6 @@
 # CLI alive: prompt, commands, command bar
 
-Status: in progress (started 2026-12-04).
+Status: built 2026-12-05 (#89 A, #90 B, #91 C); waiting on merge.
 
 ## Why
 
@@ -24,7 +24,10 @@ throwaway `/cli-lab` page (uncommitted, delete in step 4).
    `theme <family>`, `contact`, `help`; tab completes. Hidden `sudo hire` (not in `help`) shows a
    playful granted message and opens mail; other `sudo` says "not allowed. Try sudo hire". Every
    command duplicates an existing link. Lazy-load the bar on first open.
-4. **Cleanup.** Delete `app/cli-lab/`. Run all checks; report any Lighthouse change.
+4. **Cleanup.** Delete `app/cli-lab/`. Run all checks; report any Lighthouse change. Done
+   2026-12-05: lab deleted (never committed); lint, type-check, 290 tests and build pass. No
+   Lighthouse CLI on the dev machine, so measured home first-load JS instead: main 248.0 KB gzip,
+   A + C 250.4 KB (+2.3 KB, ~1%). The command bar chunk is not in the first load.
 
 ## Decisions (user, 2026-12-04)
 

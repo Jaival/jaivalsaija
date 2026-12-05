@@ -15,6 +15,7 @@ import { durations, easeOut, spring } from '@/utils/animations';
 import type { BlogEntry } from '@/utils/commands';
 import { navigationItems, openCommandEvent } from '@/utils/site';
 import { Cursor } from '@/components/pipeline';
+import { useReadingProgress } from '../hooks/useReadingProgress';
 import { useViewTransitionTheme } from '../hooks/useViewTransitionTheme';
 
 /** Active on the page itself and anything nested under it (/blog/<slug>). */
@@ -40,10 +41,14 @@ function promptPath(pathName: string) {
 
 /**
  * The `jaival@saija:~/projects$` prompt that is the logo: the path of the
- * page you are on. A long path loses its end to an ellipsis first.
+ * page you are on. A long path loses its end to an ellipsis first. On a post
+ * the path ends in how far you have read: `~/blog/<slug> 42%`.
  */
 function Prompt() {
   const pathName = usePathname();
+  const onPost =
+    pathName.startsWith('/blog/') && !pathName.startsWith('/blog/series/');
+  const percent = useReadingProgress(onPost, pathName);
   const punctuation = 'shrink-0 font-normal text-muted-foreground';
   return (
     <span className='flex min-w-0 items-baseline font-mono text-base font-bold text-primary'>
@@ -54,6 +59,12 @@ function Prompt() {
       <span className='min-w-0 truncate font-normal text-foreground'>
         {promptPath(pathName)}
       </span>
+      {percent !== null && (
+        // Fixed width: the `$` and cursor stay put as the number grows.
+        <span className='ml-1 w-[5ch] shrink-0 text-right font-normal text-muted-foreground'>
+          {percent}%
+        </span>
+      )}
       <span className={punctuation}>$</span>
     </span>
   );

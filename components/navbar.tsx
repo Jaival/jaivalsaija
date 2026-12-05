@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { durations, easeOut, spring } from '@/utils/animations';
+import type { BlogEntry } from '@/utils/commands';
 import { navigationItems, openCommandEvent } from '@/utils/site';
 import { Cursor } from '@/components/pipeline';
 import { useViewTransitionTheme } from '../hooks/useViewTransitionTheme';
@@ -311,7 +312,7 @@ function MobileMenuButton({
   );
 }
 
-export default function Navbar() {
+export default function Navbar({ posts }: { posts: BlogEntry[] }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   // The nav link under the pointer or focus, shown as `cd <label>`.
   const [preview, setPreview] = useState<string | null>(null);
@@ -448,7 +449,11 @@ export default function Navbar() {
         </AnimatePresence>
       </nav>
       {commandLoaded && (
-        <CommandBar open={commandOpen} onClose={() => setCommandOpen(false)} />
+        <CommandBar
+          open={commandOpen}
+          onClose={() => setCommandOpen(false)}
+          posts={posts}
+        />
       )}
     </div>
   );

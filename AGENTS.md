@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -14,12 +14,13 @@ Jaival Saija's personal site. Edit outside the block above; `next dev` owns it.
 
 ## Content
 
-- All site copy (projects, about, experience, links) lives in `utils/data.ts`. Content changes
-  usually touch only that file.
+- Site copy (projects, about, links) lives in `utils/data.ts`; CV content (experience, education,
+  skills) lives in `utils/cv.ts`. Content changes usually touch only one of the two.
 - Project card images go in `public/projects/`. `imgUrl` is optional: a card without one shows its
   title on a gradient, so leave it out rather than adding a placeholder.
-- The site content types (`Project`, `Experience`, ...) are declared once, in `utils/data.ts`.
-  Components import them from there. Blog types live in `utils/blog/types.ts`.
+- Site content types (`Project`, `About`, ...) are declared once, in `utils/data.ts`; CV types
+  (`Cv`, `CvEntry`, ...) in `utils/cv.ts`. Components import them from there. Blog types live in
+  `utils/blog/types.ts`.
 
 ## Blog
 
@@ -41,13 +42,18 @@ Jaival Saija's personal site. Edit outside the block above; `next dev` owns it.
     only, CSS in `app/globals.css`). The old page leaves at once; a crossfade doubles text. Navbar
     and footer don't move.
 - Content is never hidden waiting for JS or scroll: no scroll reveals, no stagger, no blur.
-- framer-motion is for interaction only (nav underline, mobile menu, back-to-top).
+- framer-motion is for interaction only (nav underline, mobile menu, back-to-top, contact-form notice).
 - Easing and duration tokens live in `utils/animations.ts` and mirror CSS variables in
   `app/globals.css`; change both together.
 - One owner per CSS property: a hover `transform` is CSS or framer-motion, never both.
 - `plans/v3-upgrade.md` has the reasoning behind these rules; read it before reworking animation.
 
 ## Checks
+
+- Lint: `bun run lint`
+- Typecheck: `bun run type-check`
+- Test: `bun test`
+- Build: `bun run build`
 
 - With `core.autocrlf=true` on Windows, `prettier --check` flags untouched CRLF files. Judge a
   formatting failure only on files you changed.

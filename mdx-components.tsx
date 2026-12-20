@@ -1,6 +1,6 @@
 import type { MDXComponents } from 'mdx/types';
 import Link from 'next/link';
-import type { ComponentPropsWithoutRef } from 'react';
+import { Children, isValidElement, type ComponentPropsWithoutRef } from 'react';
 import CodeBlock from '@/components/codeBlock';
 
 // Post typography, mapped element by element so posts use the same tokens and
@@ -75,12 +75,21 @@ const components = {
     </h3>
   ),
   h4: props => <h4 className={`${headingBase} mt-8 mb-2 text-lg`} {...props} />,
-  p: props => (
-    <p
-      className='my-5 text-base md:text-lg leading-relaxed text-muted-foreground text-pretty'
-      {...props}
-    />
-  ),
+  p: ({ children, ...props }) => {
+    const first = Children.toArray(children)[0];
+    // Skip the drop cap in PostArticle when a paragraph starts with an inline
+    // element (like a link or code span), so the opening word isn't split.
+    const noDropcap = isValidElement(first) ? '' : undefined;
+    return (
+      <p
+        data-no-dropcap={noDropcap}
+        className='my-5 text-base md:text-lg leading-relaxed text-muted-foreground text-pretty'
+        {...props}
+      >
+        {children}
+      </p>
+    );
+  },
   a: Anchor,
   strong: props => (
     <strong className='font-semibold text-foreground' {...props} />
@@ -105,10 +114,7 @@ const components = {
     />
   ),
   hr: props => (
-    <hr
-      className='my-12 h-px border-0 bg-gradient-to-r from-transparent via-border to-transparent'
-      {...props}
-    />
+    <hr className='my-12 border-0 border-t border-border' {...props} />
   ),
   code: Code,
   pre: CodeBlock,

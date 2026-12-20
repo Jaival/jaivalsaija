@@ -9,7 +9,8 @@ export const buttonPrimary = `${base} bg-primary text-primary-foreground hover:b
 
 /**
  * Muted mono link, like "all posts" on home: the secondary action beside a
- * button, or a "see more" under a list. py-0.5 makes it a 24px target.
+ * button, or a "see more" under a list. inline-block + py-0.5 makes it a 24px
+ * target even when placed directly inside a block container.
  */
 export const mutedLink =
-  'py-0.5 font-mono text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary';
+  'inline-block py-0.5 font-mono text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-primary hover:decoration-primary';

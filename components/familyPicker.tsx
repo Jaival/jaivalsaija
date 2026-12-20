@@ -79,7 +79,7 @@ export default function FamilyPicker() {
             type='button'
             aria-pressed={active === family}
             onClick={() => switchFamily(family)}
-            className='py-0.5 underline decoration-transparent underline-offset-4 transition-[color,text-decoration-color] duration-200 ease-out hover:text-primary hover:decoration-primary aria-pressed:text-primary'
+            className='py-0.5 underline decoration-transparent underline-offset-4 transition-[color,text-decoration-color] duration-200 ease-out hover:text-primary hover:decoration-primary aria-pressed:text-primary aria-pressed:decoration-primary'
           >
             {family}
           </button>

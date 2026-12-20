@@ -108,6 +108,14 @@ describe.each(themes.map(t => [`${t.family} ${t.mode}`, t] as const))(
       expect(contrast(a, b)).toBeGreaterThanOrEqual(4.5);
     });
 
+    test('--input on --background clears 3:1 (non-text UI)', () => {
+      const a = resolve(vars, '--input');
+      const b = resolve(vars, '--background');
+      expect(a).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(b).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(contrast(a, b)).toBeGreaterThanOrEqual(3);
+    });
+
     test('theme-color meta equals --background', () => {
       expect<string>(themeColor[family][mode]).toBe(
         resolve(vars, '--background'),

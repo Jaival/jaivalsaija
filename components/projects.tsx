@@ -104,7 +104,7 @@ function LiveStatus({ status, ci }: Pick<LiveProject, 'status' | 'ci'>) {
           href={ci.url}
           target='_blank'
           rel='noopener noreferrer'
-          className={`block w-fit ${mutedLink}`}
+          className={mutedLink}
           aria-label={`CI run on ${ci.sha}, ${formatPostDate(ci.day)}`}
         >
           {ci.sha} · {formatPostDate(ci.day, { year: false })}
@@ -114,8 +114,8 @@ function LiveStatus({ status, ci }: Pick<LiveProject, 'status' | 'ci'>) {
   );
 }
 
-function Lead({ live }: { live: LiveProject }) {
-  const { project, number, status, ci } = live;
+function Lead({ live, number }: { live: LiveProject; number: number }) {
+  const { project, status, ci } = live;
   return (
     <article className='grid gap-8 border-t border-border pt-6 md:grid-cols-[minmax(0,1fr)_15rem]'>
       <div>
@@ -142,8 +142,8 @@ function Lead({ live }: { live: LiveProject }) {
   );
 }
 
-function Row({ live }: { live: LiveProject }) {
-  const { project, number, status, ci } = live;
+function Row({ live, number }: { live: LiveProject; number: number }) {
+  const { project, status, ci } = live;
   const { title, dates, kind, stack, description, imgUrl } = project;
   return (
     <article className='grid gap-x-8 gap-y-2 border-t border-border py-6 md:grid-cols-[10rem_minmax(0,1fr)]'>
@@ -232,15 +232,15 @@ export default async function Projects() {
 
         <section className='mt-14'>
           <SectionLabel command='cat featured.md'>featured</SectionLabel>
-          <Lead live={lead} />
+          <Lead live={lead} number={1} />
         </section>
 
         <section className='mt-14'>
           <SectionLabel command='ls projects/' count={rest.length}>
             more projects
           </SectionLabel>
-          {rest.map(live => (
-            <Row key={live.project.title} live={live} />
+          {rest.map((live, i) => (
+            <Row key={live.project.title} live={live} number={i + 2} />
           ))}
           <div className='border-t border-border pt-4'>
             <a

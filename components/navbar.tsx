@@ -61,7 +61,8 @@ function Prompt() {
       </span>
       {percent !== null && (
         // Fixed width: the `$` and cursor stay put as the number grows.
-        <span className='ml-1 w-[5ch] shrink-0 text-right font-normal text-muted-foreground'>
+        // Hidden on phones so the route path stays legible.
+        <span className='ml-1.5 hidden w-[4ch] shrink-0 text-right font-normal text-muted-foreground sm:inline-block'>
           {percent}%
         </span>
       )}
@@ -88,7 +89,7 @@ function CursorButton({
       aria-label='Open command line'
       aria-keyshortcuts='Control+K Meta+K'
       title='Command line (Ctrl K)'
-      className='group flex shrink-0 items-baseline rounded-sm py-2 pr-1 font-mono text-base'
+      className='group flex min-w-6 shrink-0 items-baseline rounded-sm py-2 pr-2 font-mono text-base'
     >
       {preview && (
         <span className='ml-2 text-muted-foreground'>cd {preview}</span>
@@ -128,7 +129,7 @@ function NavLink({
       onMouseLeave={hide}
       onFocus={show}
       onBlur={hide}
-      className={`relative py-2 font-mono text-sm transition-colors duration-200 ease-out ${
+      className={`relative min-w-6 py-2 text-center font-mono text-sm transition-colors duration-200 ease-out ${
         isActive ? 'text-primary' : 'text-muted-foreground hover:text-primary'
       }`}
     >

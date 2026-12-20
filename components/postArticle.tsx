@@ -70,8 +70,9 @@ export default function PostArticle({
             </div>
           )}
 
-          {/* Drop cap on the first paragraph. */}
-          <div className='[&>p:first-of-type]:first-letter:float-left [&>p:first-of-type]:first-letter:mr-2 [&>p:first-of-type]:first-letter:text-6xl [&>p:first-of-type]:first-letter:font-semibold [&>p:first-of-type]:first-letter:leading-[0.85] [&>p:first-of-type]:first-letter:text-primary'>
+          {/* Drop cap on the first paragraph, skipped when it starts with an
+              inline element (data-no-dropcap) so a link or code word isn't split. */}
+          <div className='[&>p:first-of-type:not([data-no-dropcap])]:first-letter:float-left [&>p:first-of-type:not([data-no-dropcap])]:first-letter:mr-2 [&>p:first-of-type:not([data-no-dropcap])]:first-letter:text-6xl [&>p:first-of-type:not([data-no-dropcap])]:first-letter:font-semibold [&>p:first-of-type:not([data-no-dropcap])]:first-letter:leading-[0.85] [&>p:first-of-type:not([data-no-dropcap])]:first-letter:text-primary'>
             <Content />
           </div>
 

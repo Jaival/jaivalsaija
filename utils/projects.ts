@@ -9,8 +9,6 @@ export interface Status {
 
 export interface LiveProject {
   project: Project;
-  /** Number in display order, from 1. */
-  number: number;
   ci?: CiStatus;
   /**
    * The newest release from the blog for a project with a releaseSeries,
@@ -23,7 +21,7 @@ export interface LiveProject {
 export async function getProjects(): Promise<LiveProject[]> {
   const blog = await getBlog();
   return Promise.all(
-    userData.projects.map(async (project, i) => {
+    userData.projects.map(async project => {
       const ci =
         (project.githubUrl && (await getCi(project.githubUrl))) || undefined;
       const release =
@@ -37,7 +35,7 @@ export async function getProjects(): Promise<LiveProject[]> {
             ? { label: 'ci passing', state: 'ok' }
             : { label: 'ci failing', state: 'fail' }
           : project.status;
-      return { project, number: i + 1, ci, status };
+      return { project, ci, status };
     }),
   );
 }

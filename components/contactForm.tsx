@@ -47,7 +47,7 @@ type ContactFormData = z.infer<typeof contactFormSchema>;
 // gap-0: the shadcn Label is a flex row with a gap; keep "--name" as one word.
 const labelStyle = 'gap-0 font-mono text-sm font-medium text-primary';
 const fieldStyle =
-  'bg-background border border-input hover:border-primary/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40 text-foreground placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-200 ease-out text-base';
+  'bg-background dark:bg-background border border-input hover:border-primary/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40 text-foreground placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-200 ease-out text-base';
 
 const notice = {
   initial: { opacity: 0, y: 8 },

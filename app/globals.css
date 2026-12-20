@@ -121,6 +121,8 @@
   /* Surface: code blocks, inline code, hover fills */
   --muted: #f2efe7;
   --border: #e5e0d6;
+  /* Form field borders: clears 3:1 non-text contrast against --background. */
+  --input: #8f897e;
   --primary: #9a5b00;
   --primary-foreground: #ffffff;
   --success: #2a7448;
@@ -129,7 +131,6 @@
   --ring: var(--primary);
   /* Aliases until their components are restyled: one accent, flat page */
   --card: var(--background);
-  --input: var(--border);
   --warning: var(--primary);
   /* Code blocks: Shiki's css-variables theme (next.config.js) */
   --shiki-foreground: var(--foreground);
@@ -154,6 +155,7 @@
   --muted-foreground: #b5b1a8;
   --muted: #1a1a18;
   --border: #262522;
+  --input: #65625b;
   --primary: #e9a23b;
   --primary-foreground: #121211;
   --success: #7fc08a;
@@ -178,6 +180,7 @@
   --muted-foreground: #565a52;
   --muted: #e6e5de;
   --border: #dad8cf;
+  --input: #84877f;
   --primary: #3f6b4a;
   --primary-foreground: #ffffff;
   --success: #2a7448;
@@ -190,6 +193,7 @@
   --muted-foreground: #b7b7b1;
   --muted: #1c1c1c;
   --border: #282828;
+  --input: #646460;
   --primary: #c6f432;
   --primary-foreground: #141414;
   --success: #7fc08a;
@@ -203,6 +207,7 @@
   --muted-foreground: #4a5462;
   --muted: #edf1f6;
   --border: #dce2ea;
+  --input: #8691a0;
   --primary: #1f5fb8;
   --primary-foreground: #ffffff;
   --success: #2a7448;
@@ -215,6 +220,7 @@
   --muted-foreground: #aab3bf;
   --muted: #13161b;
   --border: #1e232b;
+  --input: #596270;
   --primary: #7db4ff;
   --primary-foreground: #0b0d10;
   --success: #7fc08a;
@@ -228,6 +234,7 @@
   --muted-foreground: #5a534a;
   --muted: #f0eadf;
   --border: #e2d9ca;
+  --input: #8d8478;
   --primary: #b4441e;
   --primary-foreground: #ffffff;
   --success: #2a7448;
@@ -240,6 +247,7 @@
   --muted-foreground: #bcb2a5;
   --muted: #1e1a17;
   --border: #2c2621;
+  --input: #696158;
   --primary: #e07a50;
   --primary-foreground: #161311;
   --success: #7fc08a;

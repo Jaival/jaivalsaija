@@ -89,7 +89,19 @@ v2.0.0 stopped the run from typing every reader reply out again, but each reply 
 
 Three chores also became one command each. `ledger.py score` scores and records all jobs of a run, `sources.py status` updates the job board table, and `brief.py fill` writes the brief's long lists. Before, the run called two tools per job or wrote its own scripts for it.
 
-I haven't measured yet what this saves on a whole daily run.
+To see what this saves on a whole daily run, I went through the session logs of my last six weekday runs before the upgrade and the first four after it. My runs go through a Claude subscription, so the dollars are what the tokens would cost at API prices.
+
+| Average per weekday run  | Before (16–23 Dec) | v2.1.0 (24–29 Dec) |
+| ------------------------ | ------------------ | ------------------ |
+| Whole run                | $6.33              | $4.39              |
+| Main session only        | $2.56              | $1.52              |
+| Largest main context     | 261k tokens        | 176k tokens        |
+| Runs that hit compaction | 4 of 6             | 0 of 4             |
+| Ads read                 | 36                 | 16                 |
+
+The last row is why I don't call this a 31% saving. It was Christmas week, and the new runs had less than half the ads to read. Four of the six old runs were also on Sonnet 5.5, and all the new ones on Sonnet 5.6.
+
+The fairest comparison I have is 23 December on the old code (21 ads) against 28 and 29 December on the new one (22 and 19 ads), all on Sonnet 5.6. The main session went from $1.98 to $1.61 and $1.08. The whole run went from $4.52 to $4.58 and $4.12, so almost nothing. The 28th wrote three drafts instead of one, and on the 29th the mail reader failed twice and cost $2.22 on its own. The main session does look lighter, but I can't show yet that a whole run is cheaper.
 
 ## The guard reads scripts too
 

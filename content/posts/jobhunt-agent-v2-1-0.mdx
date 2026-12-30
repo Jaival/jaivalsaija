@@ -1,0 +1,150 @@
+export const metadata = {
+  title:
+    'jobhunt-agent v2.1.0: every good job drafted, and every answer counted',
+  date: '2026-12-29',
+  summary:
+    'v2.1.0 drafts every job that scores 70 or more, keeps the Decisions list to 5 items, counts what came of the applications I sent, and stops losing jobs it could not read. API ads are now read on Haiku.',
+  type: 'post',
+  series: 'jobhunt-agent',
+  release: '2.1.0',
+};
+
+[jobhunt-agent](https://github.com/Jaival/jobhunt-agent) runs every morning on my laptop, searches job boards, scores new ads against my CV and drafts applications for the best ones. The [setup post](/blog/jobhunt-agent-setup) covers how to install it.
+
+[v2.0.0](/blog/jobhunt-agent-v2-0-0) was about what goes into a draft. v2.1.0, "cheaper runs, fewer lost jobs", is about the steps around it: which jobs get a draft, what the brief asks me, and what happens after I send one. It also fixes several ways a run lost jobs, some of them without telling me.
+
+The builder that makes the CV and letter hasn't changed. The daily run does change, so read the next two sections before you update. My own workspace has run this version since 23 December.
+
+## Every job at 70 or more gets a draft
+
+A weekday run used to tailor up to 6 jobs, and only 3 while more than 10 drafts waited to be sent. Both limits are gone. Every job that scores 70 or more without a hard mismatch gets a draft, highest score first.
+
+A good job the run didn't get to stays a candidate for 7 days. That covers weekend jobs and runs that ended early, and `ledger.py waiting` lists them. The cost is that a day with many good ads takes longer and uses more tokens, because each draft is its own tailor subagent. If you want a limit, write one in your `CLAUDE.md`.
+
+## Five decisions, not thirty
+
+The brief starts with a checklist I tick, and the next run acts on it. Every run added new items and the open ones stayed for 7 days, so the list grew to about 30 lines. Now it has at most 5 open items, in this order:
+
+1. Up to 3 drafts to send today
+2. Jobs that scored 60 to 69, to tailor or not
+3. One question about a skill
+
+```md
+- [ ] Mark as sent: 2026-12-22_Acme_DevOps (score 82) `sent 2026-12-22_Acme_DevOps`
+- [ ] Tailor Example GmbH: Working Student Cloud (score 66) `tailor https://example.com/jobs/123`
+- [ ] Do you know Agile? (asked by Acme) `skill Agile=?`
+```
+
+To drop a draft, I write `skip` instead of `sent` in its line and tick it. The "Apply today" table follows the same idea: it shows the 3 best drafts that are waiting, not only the ones built that morning.
+
+## What came of the applications
+
+The weekly review used to count the results itself, by reading the tracker, the briefs and the folders. Now code does the counting. The new `outcomes.py` counts sent, rejected, interview, offer and no reply, plus the median days to an answer. It does that for all applications and by role type, source, German level, ad language, score and how old the ad was when I applied. A group with fewer than 10 answers gets no rate, because a percentage of 4 answers means nothing.
+
+After 20 applications without an interview, or 10 new rejections, the run writes an outcome review. It names the likely causes, each backed by a number or a quote, and proposes one change. Nothing changes until I say yes. The change then gets a line in the review:
+
+```md
+**Change:** 2026-12-28, lead the CV headline with cloud instead of DevOps
+```
+
+From then on, `outcomes.py` prints the numbers before and after that date. The next change has to wait until 20 more applications are out, otherwise I couldn't tell which one helped.
+
+The weekly review and the CV review no longer depend on the weekday either. Both used to run on Fridays only, so a missed Friday meant no review. Now the next run makes it up.
+
+## Jobs that got lost
+
+Some jobs never reached a score, for reasons that had nothing to do with the job:
+
+- **Unread jobs.** When a page was blocked, the brief said the next run would try again. That was only true for API jobs that were still inside the search window. Jobs from an alert, Indeed or a listing page were dropped. They now come back for one more run, and after a second failure the brief says how many were given up.
+- **Indeed short links.** The Indeed connector returns `to.indeed.com` links, and the engine refused them. Over 5 runs, 159 of 387 lead records failed to save, 82 of them for this reason. Each one is now resolved with a single `HEAD` request that reads only the redirect.
+- **Alerts without a link.** The other 77 failed because the email had no link at all. Those are skipped and counted now. Before, one such lead made the run set the whole reply aside and ask again.
+- **Gaps between runs.** The search always covered 3 days. It now covers the days since the last full brief, from 3 to 14, so a week with the laptop closed loses no ads.
+- **Broken umlauts.** On Windows, "ü" in a reader's reply was saved as "Ã¼", which broke titles, keywords and the check for jobs already seen. A reply with a closing quotation mark could be lost completely. New replies are saved correctly, and `extract.py repair` fixes the old ones.
+
+The opposite problem was sites that never answer. Every run asked the Indeed connector for ads and opened LinkedIn job pages, and got nothing back. A site that gives no ad on 3 run days in a row is now left out for a week, then tried again with 3 jobs. A job I name myself with `tailor <url>` is always tried.
+
+## Ads read on Haiku
+
+Ads that come from an API are saved as text files, so reading them needs no browser. The run now has them read by headless `claude -p` calls without any tools, 8 at a time, on Haiku. Before, the ad reader subagent did it on Sonnet. I compared the two on the 33 labelled ads, with Sonnet as the judge both times:
+
+| Metric                 | Read by Sonnet | Read by Haiku |
+| ---------------------- | -------------- | ------------- |
+| In scope               | 31/33          | 30/33         |
+| Role type              | 20/21          | 20/21         |
+| Hard mismatch          | 20/21          | 20/21         |
+| Score inside the range | 20/21          | 19/21         |
+| Tailor decision        | 30/30          | 30/30         |
+| German level           | 31/33          | 31/33         |
+| Cost of the eval run   | $2.47          | $1.17         |
+
+That was one run per reader, so a difference of one ad is noise. Haiku also picks slightly different key terms, so a draft's ATS match can differ a little. Web pages and Indeed jobs stay with the ad reader on Sonnet, and so does any ad Haiku couldn't read. `extract.py read --model sonnet` goes back to the old way.
+
+The release eval changed with it. Up to v2.0.0 it ran on Opus, while my daily run uses Sonnet, so it tested a model the routine doesn't run on. It now judges on Sonnet and reads on Haiku.
+
+v2.1.0 on that setup gets in scope 31/33, role type 21/21, hard mismatch 20/21, score inside the range 19/21, tailor decision 30/30 and German level 31/33. No metric is below v2.0.0, and the run cost $1.22 instead of $4.44. The models differ, so this shows that the cheaper setup does as well as the old one, not what the code changes did on their own.
+
+## Less in the run's context
+
+v2.0.0 stopped the run from typing every reader reply out again, but each reply still landed in its context. Now a hook saves the reply and the run only sees the word "saved". It then prints what scoring needs with `extract.py show`, at about a fifth of the size.
+
+Three chores also became one command each. `ledger.py score` scores and records all jobs of a run, `sources.py status` updates the job board table, and `brief.py fill` writes the brief's long lists. Before, the run called two tools per job or wrote its own scripts for it.
+
+To see what this saves on a whole daily run, I went through the session logs of my last six weekday runs before the upgrade and the first four after it. My runs go through a Claude subscription, so the dollars are what the tokens would cost at API prices.
+
+| Average per weekday run  | Before (16–23 Dec) | v2.1.0 (24–29 Dec) |
+| ------------------------ | ------------------ | ------------------ |
+| Whole run                | $6.33              | $4.39              |
+| Main session only        | $2.56              | $1.52              |
+| Largest main context     | 261k tokens        | 176k tokens        |
+| Runs that hit compaction | 4 of 6             | 0 of 4             |
+| Ads read                 | 36                 | 16                 |
+
+The last row is why I don't call this a 31% saving. It was Christmas week, and the new runs had less than half the ads to read. Four of the six old runs were also on Sonnet 5.5, and all the new ones on Sonnet 5.6.
+
+The fairest comparison I have is 23 December on the old code (21 ads) against 28 and 29 December on the new one (22 and 19 ads), all on Sonnet 5.6. The main session went from $1.98 to $1.61 and $1.08. The whole run went from $4.52 to $4.58 and $4.12, so almost nothing. The 28th wrote three drafts instead of one, and on the 29th the mail reader failed twice and cost $2.22 on its own. The main session does look lighter, but I can't show yet that a whole run is cheaper.
+
+## The guard reads scripts too
+
+The guard hook checked shell commands and inline code, but not script files. A run could write `data/x.py`, start it, and that script could change `engine/` or send my `CLAUDE.md` to any site. Now `python x.py`, `bash x.sh`, `node x.js` and similar calls get the same checks as the command line. A Python script is judged by what it writes, runs and fetches, so one that only mentions "engine" in a text still passes.
+
+I replayed 957 shell commands from past runs through the old and the new guard. It blocked 2 more, both by rules that inline code already had. If a script of your own calls a website, add that site to `sources.md`.
+
+It still isn't a sandbox. The guard doesn't follow the modules a script imports or a URL that's put together at run time. If the guard itself crashes, the call goes through. That happened: a command with a URL pattern like `https://[^ ]+` crashed it and passed unchecked. That one is fixed.
+
+## Job boards without an API
+
+StepStone, GermanTechJobs and Stellenwerk have no API, so a model had to read their search pages to find links. With the [obscura](https://github.com/h4ckf0r0day/obscura) browser installed, code can list them instead, and the listing costs no tokens:
+
+```yaml
+search:
+  web: ['https://www.stepstone.de/jobs/werkstudent-marketing']
+  web_careers: true
+```
+
+`web_careers` does the same for company career pages without an API. Both are off until you set them. The engine refuses StepStone URLs that its `robots.txt` disallows, and a page behind a bot check is reported and left alone.
+
+## Smaller changes
+
+- An unattended run no longer stops halfway to report progress or ask something. It checks that every step is done before the final summary.
+- Some schedulers, like T3 Code, start each run in a fresh git worktree. The guard was off there and results could stay behind in the worktree. Such a run now works on the real workspace with the guard on.
+- A skill question I already answered in `skills.md` leaves the Decisions list.
+- In the Claude app the guard blocked the mail reader's Gmail searches, so no mail was read. It recognises them now.
+- When git can't sign the daily commit because nobody is there to enter the PIN, the brief lists the command to run.
+
+## Upgrading
+
+Open the workspace folder in the Code tab and say:
+
+```text
+update the engine
+```
+
+`config.yaml` stays at version 2. The update refreshes the subagents and adds a hook entry to `.claude/settings.json`. It also looks for broken umlauts in your saved ads and the ledger, shows you what it found, and repairs them after your yes.
+
+Three things to know:
+
+- The first run has more to read, because unread jobs now come back. It can also write reviews that are already due.
+- If your scheduler uses git worktrees, commit `.claude/` after the update, and push it if the worktrees start from a remote branch. The [setup file](https://github.com/Jaival/jobhunt-agent/blob/main/SETUP.md) has the steps.
+- Your own `sources.md` isn't changed. The template now leaves EnglishJobs.de off, because its job pages mostly can't be read, and uses StepStone search URLs without the `?...` part.
+
+`python engine/tools/upgrade.py rollback` puts the old engine and config.yaml back. The [release notes](https://github.com/Jaival/jobhunt-agent/releases/tag/v2.1.0) list every change.

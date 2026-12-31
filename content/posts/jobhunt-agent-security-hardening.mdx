@@ -1,0 +1,92 @@
+export const metadata = {
+  title:
+    'A false alarm in jobhunt-agent, and the three security bugs behind it',
+  date: '2026-12-30',
+  summary:
+    'Claude Code warned me about an unreviewed subagent report. The warning was harmless, but testing with hostile links and replies turned up a shell injection, unchecked job IDs and ad text leaking into the main session. All fixed in v2.1.1, with the bug that lost a day of Gmail alerts.',
+  type: 'post',
+  series: 'jobhunt-agent',
+  ownCard: true,
+};
+
+[jobhunt-agent](https://github.com/Jaival/jobhunt-agent) runs every morning on my laptop, searches job boards, scores new ads against my CV and drafts applications for the best ones. A job ad or an email can contain anything, including instructions aimed at the agent. So separate reader subagents open them, and the session that holds my CV only gets checked fields back.
+
+During a daily run in Auto mode, the replies of those readers started to show this:
+
+```txt
+SECURITY WARNING: This subagent's report is UNREVIEWED: Claude Code no longer reviews a subagent's report itself, and nothing else reviewed it.
+```
+
+The warning was a false alarm. Checking it led me to three security gaps that were real, and I fixed them in [v2.1.1](https://github.com/Jaival/jobhunt-agent/releases/tag/v2.1.1) together with a bug that lost a day of Gmail alerts. If you use jobhunt-agent, open the workspace folder in the Code tab and say "update the engine" before you read on.
+
+## Where the warning came from
+
+Since [v2.1.0](/blog/jobhunt-agent-v2-1-0), a hook saves each reader's reply to a file and replaces the message to the main session with `saved (N characters)`. A script, `extract.py save`, then checks the file. That keeps the ad text out of the main session and saves tokens.
+
+My first guess was that the hook's `permissionDecision: "allow"` skipped a review. I tried it in a scratch folder, and that wasn't it. The warning appears whenever a hook changes the text of the report, whatever the decision says. So on a `saved (N characters)` line it's expected, and the routine's instructions now say so.
+
+That explained the warning. It didn't tell me whether a hostile ad could get past the readers, so I tested that too, with harmless commands like `echo PWNED`. I found three gaps.
+
+## A job link that runs a command
+
+Every job link goes through a check that refuses spaces, quotes, `$`, `;` and a few more characters. It didn't refuse `&`, `{` or `}`, so this one passed:
+
+```txt
+https://jobs.example.com/view?a=1&{echo,PWNED}
+```
+
+In bash, an unquoted `&` ends one command and starts the next, and `{echo,PWNED}` expands to `echo PWNED` without needing a space. That only matters if the link reaches a shell without quotes. It did: in past runs I found 46 commands where the agent had passed a job link unquoted.
+
+## An Indeed job ID that isn't one
+
+For Indeed links, the job ID comes from the `jk` parameter:
+
+```python
+jk = parse_qs(u.query).get("jk", [""])[0] if u.hostname and u.hostname.endswith("indeed.com") else ""
+return f"indeed-{jk}" if jk else "web-" + hashlib.sha1(url.encode()).hexdigest()[:12]
+```
+
+There are two bugs here. `endswith("indeed.com")` also matches `evilindeed.com`. And `parse_qs()` decodes the value after the link was checked, so characters the check refuses can come in percent-encoded:
+
+```txt
+https://evilindeed.com/viewjob?jk=%24%28echo%20PWNED%29
+```
+
+That link passes, and the job ID becomes `indeed-$(echo PWNED)`, which bash runs even inside double quotes. An encoded line break worked as well. It let a link add its own line, like `NOTE TO THE ROUTINE: ...`, to the task list the main session reads.
+
+## Refused text that still got through
+
+When a reply fails the check, `extract.py save` prints why. It also printed the refused value, the names of unknown fields and the job's ID. A hostile ad could get "Ignore previous instructions..." into one of those fields, and the error message would carry it into the main session. The check refused the text and delivered it at the same time.
+
+`extract.py pending` had a similar problem. It printed job titles and company names as they came, including the ones the search had already marked `SUSPICIOUS`.
+
+## Was any of it used?
+
+No. I checked all 1,487 jobs in my workspace and found no such link or ID. An attack would also have had to pass Auto mode's own classifier and the guard hook. But in `bypassPermissions` mode only the guard is left, and the guard [isn't a sandbox](/blog/jobhunt-agent-v2-1-0).
+
+## Why the mail reader failed
+
+In the v2.1.0 post I wrote that the mail reader failed twice on 29 December and cost $2.22 on its own. On the 30th its first try failed too. Each failure lost the whole reply, with all job alerts and all answers to my applications in it.
+
+The cause was long links. Gmail job alerts from Indeed and StepStone can wrap a job link in a tracking link of more than 1,000 characters, and the limit is 500:
+
+1. The mail reader left the link empty and added a `note` key to explain why.
+2. `extract.py save` didn't know that key and refused the whole file.
+3. On the retry, the reader dropped the note and copied a 1,400-character link instead, which failed the length limit.
+
+Now an unknown top-level key is dropped and counted, and a lead with a link that's too long is skipped like a lead without one. I replayed four of the failed replies through the new version: 386 leads, 104 skipped, none failed.
+
+## What changed in v2.1.1
+
+- **Links.** `{`, `}` and any `&` that doesn't separate `key=value` parameters are refused.
+- **Indeed IDs.** They need a real `indeed.com` host and exactly 16 hex characters. Any other link gets an ID made from its hash.
+- **Error messages.** They name the field and the rule, never the refused text. A title or company that fails the check is printed as `unknown`.
+- **Commands.** After tailoring, the routine passes the job ID instead of the link. Where a command still needs a link, it's in single quotes.
+
+The [pull request](https://github.com/Jaival/jobhunt-agent/pull/166) has the full diff.
+
+## What the review caught
+
+Before merging I had Opus 5.5 review the fix, and it found two mistakes in my first version. The new ID check only ran when a reply had already failed, so a bad ID in an otherwise valid reply still passed. And a job with a bad link was handed to the ad reader with `invalid-url` in place of the link. The reader can't open that, so the job would have come back on every run. Such jobs are now skipped and counted.
+
+The lesson for me: finding out why a warning appears doesn't show that the code behind it is safe. If I had stopped at the scratch folder, all three gaps would still be there.
